@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로또 도전 노트</title>
+<meta name="theme-color" content="#16181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="로또노트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday: 매주 열어보는 개인용 로또 기록장
+   IDEA 추첨 방송의 번호공 + 엑셀 첫 탭의 구간별 배색 표
+   PICTURE 1페이지는 큰 번호공 6+1, 2페이지는 색 구간 표 자체
+   COLOUR 흰 바탕 / 먹색, 공 5색(노·파·빨·회·초), 강조는 먹색 굵은 테두리
+   TYPE Black Han Sans 제목·숫자 + Noto Sans KR 본문
+   LAYOUT 상단 제목·D-day, 탭 3개, 본문 960px 한 단 (휴대폰도 같은 순서) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#eef0f3);--sub:light-dark(#5d6470,#a5acb8);--line:light-dark(#e3e6ea,#2b3038);--panel:light-dark(#f5f6f8,#1b1e23);--y:#f6bd16;--b:#4aa8e8;--r:#f0565a;--g:#9aa0a8;--n:#7cc243;--yl:light-dark(#fff1c2,#4a3d10);--bl:light-dark(#d7ecfb,#173449);--rl:light-dark(#fddadb,#4a1e20);--gl:light-dark(#e6e8eb,#33373d);--nl:light-dark(#e3f4d3,#24391a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.muted{color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin:8px 0 0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px 0 8px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px}
+.top h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0}
+.dday{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.dday b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:22px;color:var(--ink);background:var(--yl);padding:2px 10px;border-radius:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:1.15em;height:1.15em;flex:none}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs a{display:grid;place-items:center;text-align:center;padding:8px 4px;min-height:44px;border-radius:12px;background:var(--panel);color:var(--sub);text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--line);white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media(max-width:400px){.tabs a{font-size:14px}}
+</style>
+<header class="top"><div class="wrap">
+  <h1 class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="lg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff4c4"/><stop offset=".45" stop-color="#f6bd16"/><stop offset="1" stop-color="#d48f00"/></radialGradient><radialGradient id="lb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#d9f0ff"/><stop offset=".45" stop-color="#4aa8e8"/><stop offset="1" stop-color="#1f74b5"/></radialGradient></defs><circle cx="31" cy="30" r="14" fill="url(#lb)"/><circle cx="19" cy="20" r="16" fill="url(#lg)"/><circle cx="19" cy="20" r="8.5" fill="#fff"/><text x="19" y="24.5" text-anchor="middle" font-size="12" font-weight="700" fill="#16181d" font-family="sans-serif">7</text></svg>로또 도전 노트</h1>
+  <div class="dday" id="dday"></div>
+  <div class="buy" id="buy" aria-live="polite"></div>
+</div></header>
+<div class="wrap" id="banner" hidden><div class="status" style="background:var(--rl);margin:6px 0 4px"><b>이번 주 결과 자동 조회 실패</b> · <span id="banner-msg"></span><br><span style="font-size:13px">PC의 '로또_보조조회'를 실행하거나, GitHub 앱 → Actions → '주간 결과 반영' → Run workflow에 번호를 입력하세요.</span></div></div>
+<style>
+.buy{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:14px;color:var(--sub);padding:8px 12px;border-radius:10px;background:var(--panel)}
+.buy b{color:var(--ink)}
+.buy .dot{width:9px;height:9px;border-radius:50%;background:var(--n);display:inline-block;margin-right:6px}
+.buy.off .dot{background:var(--r)}
+.buy .hrs{font-size:13px}
+@media(max-width:600px){.buy .hrs{flex-basis:100%}}
+</style>
+<nav class="tabs" aria-label="페이지"><div class="wrap">
+  <a href="#last" id="t-last">지난 회차</a>
+  <a href="#next" id="t-next">도전 번호</a>
+  <a href="#records" id="t-records">내 기록</a>
+  <a href="#past" id="t-past">역대 1등</a>
+</div></nav>
+
+<style>
+.page{display:none;padding:24px 0 48px}
+.page.on{display:block}
+.page h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0 0 4px}
+.sec{margin-top:32px}
+.sec h3{font-size:18px;margin:0 0 10px}
+.ball{display:inline-grid;place-items:center;width:var(--s,34px);height:var(--s,34px);border-radius:50%;font-family:"Black Han Sans",sans-serif;font-size:calc(var(--s,34px)*.46);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 42%),var(--c);flex:none}
+.c1{--c:var(--y)}.c2{--c:var(--b)}.c3{--c:var(--r)}.c4{--c:var(--g)}.c5{--c:var(--n)}
+.ball.off{background:transparent;color:var(--sub);text-shadow:none;box-shadow:inset 0 0 0 2px var(--line)}
+.balls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hero{--s:clamp(36px,10.5vw,78px);gap:clamp(6px,1.6vw,14px);margin:20px 0 8px}
+.plus{font-size:28px;color:var(--sub);padding:0 2px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--sub)}
+.facts b{color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--sub);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank{font-weight:700;white-space:nowrap}
+.minor td{color:var(--sub);font-size:14px}
+.scroll{overflow-x:auto}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--sub);text-align:center}
+.wins{display:grid;gap:10px}
+.win{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--panel)}
+.win .no{font-family:"Black Han Sans",sans-serif;font-size:20px;white-space:nowrap}
+.win .res{text-align:right;white-space:nowrap}
+.win .res b{display:block;font-size:18px}
+.win .balls{--s:34px}
+.sumline{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 12px;font-size:15px}
+@media(max-width:600px){.win{grid-template-columns:1fr auto}.win .balls{grid-column:1/-1;grid-row:2;--s:32px}th,td{padding:8px 4px}table{font-size:14px}}
+</style>
+<main class="wrap">
+<section class="page" id="p-last" aria-labelledby="h-last">
+  <h2 id="h-last">지난 회차 결과</h2>
+  <div class="muted" id="last-sub"></div>
+  <div class="balls hero" id="last-balls"></div>
+  <div class="facts" id="last-facts"></div>
+  <div class="sec">
+    <h3>등수별 당첨 현황</h3>
+    <div class="scroll"><table id="prize-tbl"><thead><tr><th>등수</th><th>당첨 조건</th><th class="r">당첨자 수</th><th class="r">1게임당 당첨금</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">세전 금액. 4·5등은 고정 당첨금입니다. <button class="link" type="button" id="last-store">1등 당첨 판매점 보기</button></p>
+  </div>
+  <div class="sec">
+    <h3>내 도전 결과</h3>
+    <div class="sumline" id="ch-sum"></div>
+    <div class="wins" id="ch-wins"></div>
+  </div>
+</section>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:12px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--sub)}
+.btn:focus-visible,.nob:focus-visible,.chip:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.picked{font-size:14px;color:var(--sub)}
+.grid{font-variant-numeric:tabular-nums;table-layout:fixed}
+.grid th,.grid td{padding:0;text-align:center;border:1px solid var(--line);height:40px}
+.grid th{height:32px}
+.grid tr.gh th{background:var(--panel);font-size:12px}
+.grid col.cn{width:64px}.grid col.cs{width:56px}.grid col.co{width:58px}
+.grid td.n{font-weight:700;font-size:17px}
+.y{background:var(--yl)}.b{background:var(--bl)}.rr{background:var(--rl)}.g{background:var(--gl)}.n5{background:var(--nl)}
+.nob{width:100%;height:40px;border:0;background:transparent;cursor:pointer;font-family:"Black Han Sans",sans-serif;font-size:17px}
+.grid tbody tr{transition:outline-color .15s}
+.grid tr.sel td{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.grid tr.sel td:first-child{border-left:3px solid var(--ink)}
+.grid tr.sel td:last-child{border-right:3px solid var(--ink)}
+.grid tr.sel .nob{background:var(--ink);color:var(--bg)}
+.grid tr.grp td{height:auto;padding:8px 10px;text-align:left;font-size:13px;font-weight:700;color:var(--sub);background:var(--bg);border-left:0;border-right:0}
+.grid .sm{font-size:14px;color:var(--sub)}
+@media(max-width:600px){.grid col.cn{width:44px}.grid col.cs{width:40px}.grid col.co{width:44px}.grid td.n{font-size:15px}.grid .sm{font-size:12px}.nob{font-size:15px}}
+</style>
+<section class="page" id="p-next" aria-labelledby="h-next">
+  <h2 id="h-next">다음 회차 도전 번호</h2>
+  <div class="muted" id="next-sub" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <div class="legend"><span><i class="y"></i>1~10</span><span><i class="b"></i>11~20</span><span><i class="rr"></i>21~30</span><span><i class="g"></i>31~40</span><span><i class="n5"></i>41~45</span></div>
+  <div class="tools">
+    <button class="btn" id="copy" type="button">25조합 텍스트 복사</button>
+    <button class="btn" id="focus-open" type="button" aria-haspopup="dialog">조합 설정 <span id="focus-lbl" class="muted" style="font-weight:500">25개 · 집중 번호 미지정</span></button>
+    <button class="btn" id="part-open" type="button">일부만 샀어요</button>
+  </div>
+  <div class="status" id="buy-st"></div>
+  <p class="picked" id="picked" aria-live="polite">조합번호를 누르면 그 줄이 굵은 테두리로 표시됩니다. ↑↓ 키로 이동</p>
+  <style>
+  .status{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);margin-bottom:6px}
+  .status b{color:var(--ink)}
+  .picked{margin:0 0 8px}
+  .grid.edit .nob{background:var(--ink);color:var(--bg)}
+  .grid.edit .nob::before{content:"✓ ";font-family:"Noto Sans KR",sans-serif;font-size:12px}
+  .grid tr.no td{opacity:.3}
+  .grid tr.no td:first-child{opacity:1}
+  .grid.edit tr.no .nob{background:transparent;color:var(--sub);box-shadow:inset 0 0 0 2px var(--line)}
+  .grid.edit tr.no .nob::before{content:""}
+  .savebar{position:sticky;bottom:0;z-index:4;display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin:10px 0 0;border-radius:14px;background:var(--ink);color:var(--bg)}
+  .savebar.on{display:flex}
+  .savebar span{flex:1;min-width:10em;font-size:15px}
+  .savebar .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+  .savebar .btn.pri{background:var(--bg);color:var(--ink)}
+  </style>
+  <div class="scroll"><table class="grid" id="grid">
+    <colgroup><col class="cn"><col><col><col><col><col><col><col class="cs"><col class="co"></colgroup>
+    <tbody></tbody></table></div>
+  <div class="savebar" id="savebar" role="region" aria-label="구매 조합 저장"><span id="sb-txt"></span><button class="btn" id="sb-cancel" type="button">취소</button><button class="btn pri" id="sb-save" type="button">저장</button></div>
+  <details class="sec"><summary><b>앱 연결 설정</b> <span class="muted" id="conn-st"></span></summary>
+    <p class="note">'다시 만들기'와 '구매 저장'은 GitHub에 요청을 보내 처리합니다. 처음 한 번, 이 저장소의 Actions 실행 권한만 있는 토큰(Fine-grained token · Actions: Read and write)을 넣어 주세요. 토큰은 이 기기 브라우저에만 저장됩니다.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:12em"><button class="btn" id="tk-save" type="button">저장</button><button class="btn" id="tk-del" type="button">삭제</button></div>
+  </details>
+  <details class="sec"><summary><b>생성 조건 검증표</b> <span class="muted" id="chk-sum"></span></summary>
+    <div class="scroll"><table id="chk"><thead><tr><th>항목</th><th>결과</th><th>판정</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.range{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.range.on{display:flex}
+input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px}
+.kpi span{display:block;font-size:13px;color:var(--sub)}
+.kpi b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(22px,4vw,28px);white-space:nowrap}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.5em 7.5em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--ink);border-radius:7px}
+.bar .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--panel);font-size:13px;font-weight:700;margin:2px 4px 2px 0;white-space:nowrap}
+.tag.w{background:var(--yl)}
+.past .balls{--s:28px;gap:4px;flex-wrap:nowrap}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:14px}
+@media(max-width:600px){.bar{grid-template-columns:3em minmax(0,1fr) 3em 6.5em;font-size:14px}.past .balls{--s:24px;gap:3px}}
+</style>
+<section class="page" id="p-records" aria-labelledby="h-rec">
+  <h2 id="h-rec">내 누적 기록</h2>
+  <p class="note" id="rec-note"></p>
+  <div class="sec" style="margin-top:16px">
+    <div class="chips" role="group" aria-label="기간">
+      <button class="chip" data-p="month" type="button">이번 달</button>
+      <button class="chip" data-p="year" type="button">올해</button>
+      <button class="chip" data-p="all" type="button">전체</button>
+      <button class="chip" data-p="custom" type="button">기간 지정</button>
+    </div>
+    <div class="range" id="range"><input type="date" id="from" aria-label="시작일"> ~ <input type="date" id="to" aria-label="종료일"></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="sec"><h3>등수별 당첨 횟수·금액</h3><div class="bars" id="bars"></div></div>
+  <div class="sec"><h3>당첨 내역</h3><div class="wins" id="hist-wins"></div></div>
+  <details class="sec"><summary><b>회차별 참여 기록</b> <span class="muted" id="rec-cnt"></span></summary>
+    <div class="scroll"><table id="rec"><thead><tr><th>추첨일</th><th>회차</th><th>결과</th><th class="r">당첨금</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</section>
+
+<section class="page past" id="p-past" aria-labelledby="h-past">
+  <h2 id="h-past">역대 1등 번호</h2>
+  <p class="note">오른쪽 '판매점' 버튼을 누르면 그 회차 1등 당첨 판매점을 볼 수 있습니다.</p>
+  <input id="q" type="search" placeholder="회차 또는 번호 검색 (예: 1200 / 7 14)" style="width:100%;max-width:420px;margin-top:12px">
+  <div class="scroll" style="margin-top:10px"><table id="past"><thead><tr><th>회차</th><th>당첨번호 + 보너스</th><th class="r">1등 판매점</th></tr></thead><tbody></tbody></table></div>
+  <div class="pager"><button class="btn" id="prev" type="button">이전</button><span id="pg"></span><button class="btn" id="nextp" type="button">다음</button></div>
+</section>
+
+<style>
+.link{border:0;background:none;padding:0 2px;color:var(--ink);font-weight:700;text-decoration:underline;cursor:pointer;font-size:13px;min-height:32px}
+.sbtn{min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.sbtn:hover{border-color:var(--sub)}
+.sbtn:focus-visible,.link:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.wd{font-size:13px;color:var(--sub);margin-top:6px}
+.wd .ball{--s:22px}
+.rc{border-radius:14px;background:var(--panel);padding:14px;display:grid;gap:10px}
+.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rh .num{font-size:20px;font-weight:400}
+.rt{white-space:nowrap;font-size:15px}
+.rl{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;align-items:center;gap:8px}
+.rl .lab{font-size:13px;color:var(--sub);white-space:nowrap}
+.rl .balls{--s:30px;gap:4px;flex-wrap:nowrap}
+.rl .plus{font-size:16px}
+.rl .rk{white-space:nowrap}
+@media(max-width:400px){.rl{grid-template-columns:4.6em minmax(0,1fr) auto}.rl .balls{--s:26px;gap:3px}}
+.win .meta,#past .meta.pz{margin-top:4px}
+#past .meta{font-size:12px;color:var(--sub);font-family:"Noto Sans KR",sans-serif;font-weight:400;white-space:nowrap}
+@media(max-width:600px){.kpi:last-child{grid-column:1/-1}#past .sbtn{padding:4px 8px}}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+.dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 18px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:20px}
+.dh .btn{white-space:nowrap;flex:none}
+.db{padding:6px 18px 18px;overflow:auto}
+.st{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.st .k{grid-row:span 2;align-self:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel);white-space:nowrap}
+.st .k.a{background:var(--bl)}.st .k.m{background:var(--yl)}
+.st .ad{font-size:14px;color:var(--sub)}
+</style>
+<style>
+#fsheet{width:min(440px,calc(100vw - 24px))}
+.npick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:10px 0 14px}
+.npick button{aspect-ratio:1;border-radius:50%;border:0;font-family:"Black Han Sans",sans-serif;font-size:15px;cursor:pointer;background:var(--panel);color:var(--ink);min-height:32px}
+.npick button[aria-pressed=true]{color:#fff;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 42%),var(--c);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);min-height:44px;font-weight:700;font-size:14px;cursor:pointer;line-height:1.2}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:var(--bg)}
+.frow{display:flex;gap:8px;margin-top:16px}
+.frow .btn{flex:1}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<dialog id="fsheet" aria-labelledby="fs-t">
+  <div class="dh"><div><h3 id="fs-t">조합 설정</h3><div class="muted" style="font-size:14px">바꾸고 '다시 만들기'를 누르면 새 조합으로 바뀝니다</div></div><button class="btn" id="fs-x" type="button">닫기</button></div>
+  <div class="db">
+    <div class="muted" style="font-size:13px;margin:10px 0 6px">조합 수</div>
+    <div class="seg" id="cnt" role="group" aria-label="조합 수" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="muted" style="font-size:13px;margin-top:16px">집중 번호 · 더 자주 넣을 번호 (최대 5개, 안 골라도 됨)</div>
+    <div class="npick" id="npick"></div>
+    <div class="muted" style="font-size:13px;margin-bottom:6px">집중 정도 (전체 조합 중 들어가는 비율)</div>
+    <div class="seg" id="seg" role="group" aria-label="집중 정도"></div>
+    <p class="note" id="fs-note"></p>
+    <div class="frow"><button class="btn" id="fs-clear" type="button">지정 해제</button><button class="btn pri" id="fs-go" type="button">이 조건으로 다시 만들기</button></div>
+  </div>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dh"><div><h3 id="dlg-t"></h3><div class="muted" id="dlg-s" style="font-size:14px"></div></div><button class="btn" id="dlg-x" type="button" aria-label="닫기">닫기</button></div>
+  <div class="db" id="dlg-b"></div>
+</dialog>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const eok=n=>{n=Number(n);const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return (e?e+'억 ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'};
+const band=n=>Math.min(Math.floor((n-1)/10),4)+1;
+const cellCls=['','y','b','rr','g','n5'];
+const ball=(n,off)=>`<span class="ball c${band(n)}${off?' off':''}">${esc(n)}</span>`;
+const pd=s=>{const [y,m,d]=String(s).split('.').map(Number);return new Date(y,m-1,d)};
+const RANK=['','6개 일치','5개 + 보너스','5개 일치','4개 일치','3개 일치'];
+let D,DRAWS;
+
+function route(){
+  const h=(location.hash||'#last').slice(1);
+  const id=['last','next','records','past'].includes(h)?h:'last';
+  for(const k of ['last','next','records','past']){
+    $('#p-'+k).classList.toggle('on',k===id);
+    $('#t-'+k).toggleAttribute('aria-current',k===id);
+    if(k===id)$('#t-'+k).setAttribute('aria-current','page');
+  }
+}
+
+function renderTop(){
+  const nd=pd(D.next.date),t=new Date();t.setHours(0,0,0,0);
+  const days=Math.round((nd-t)/864e5);
+  $('#dday').innerHTML=`제${esc(D.next.drw)}회 추첨 ${esc(D.next.date.slice(5))}(토) <b>${days>0?'D-'+days:days===0?'D-DAY':'추첨 완료'}</b>`;
+}
+
+function renderBuy(){
+  const k=new Date(Date.now()+9*3600e3),day=k.getUTCDay(),m=k.getUTCHours()*60+k.getUTCMinutes();
+  const sat=day===6,end=sat?1200:1440,open=m>=360&&m<end;
+  const hm=x=>`${Math.floor(x/60)}시간 ${x%60}분`;
+  let st;
+  if(open)st=sat?`<b>지금 구매 가능</b> · 이번 회차 마감까지 ${hm(end-m)}`:`<b>지금 구매 가능</b> · 오늘 24:00까지`;
+  else if(sat&&m>=1200)st=`<b>이번 회차 판매 마감</b> · 일요일 06:00 다음 회차 판매 시작`;
+  else st=`<b>판매 시간 아님</b> · 06:00 판매 재개`;
+  const mob=(day>=1&&day<=5)?'모바일 구매 가능(평일 06~24시)':'주말은 모바일 구매 불가 · PC나 판매점 이용';
+  const b=$('#buy');b.classList.toggle('off',!open);
+  b.innerHTML=`<span><span class="dot"></span>${st}</span><span class="hrs">판매시간 일~금 06:00~24:00 · 토 06:00~20:00</span><span class="hrs mob">${mob}</span>`;
+}
+
+function renderLast(){
+  const L=D.last,sum=L.nums.reduce((a,b)=>a+b,0),odd=L.nums.filter(n=>n%2).length;
+  $('#last-sub').textContent=`제${L.drw}회 · ${L.date} 추첨`;
+  $('#last-balls').innerHTML=L.nums.map(n=>ball(n)).join('')+'<span class="plus">+</span>'+ball(L.bonus);
+  $('#last-facts').innerHTML=`<span>보너스 <b>${esc(L.bonus)}</b></span><span>합계 <b>${sum}</b></span><span>홀:짝 <b>${odd}:${6-odd}</b></span>`;
+  $('#prize-tbl tbody').innerHTML=L.prizes.map(p=>`<tr class="${p.rank>3?'minor':''}"><td class="rank">${p.rank}등</td><td>${RANK[p.rank]}</td><td class="r">${p.winners.toLocaleString('ko-KR')}명</td><td class="r">${won(p.amount)}</td></tr>`).join('');
+  const C=D.challenge;
+  if(!C){$('#ch-sum').innerHTML='';$('#ch-wins').innerHTML='<div class="empty">이 회차는 도전 기록이 없습니다</div>';return}
+  const tot=C.wins.reduce((a,w)=>a+(w.prize||0),0);
+  $('#ch-sum').innerHTML=`<span>도전 <b>${C.played}조합</b> (${won(C.cost)})</span><span>당첨 <b>${C.wins.length}조합</b></span><span>당첨금 <b>${won(tot)}</b></span><span class="muted">최고 ${C.best}개 일치</span>`;
+  $('#ch-wins').innerHTML=C.wins.length?`<div class="rc">${C.wins.map(w=>`<div class="rl mine"><span class="lab">${String(w.no).padStart(2,'0')}번 조합</span><div class="balls">${w.nums.map(n=>ball(n,!w.hits.includes(n)&&!(w.bonus&&n===L.bonus))).join('')}</div><b class="rk">${w.rank}등 <span class="muted" style="font-weight:400">${w.prize!=null?won(w.prize):''}</span></b></div>`).join('')}</div>`
+    :`<div class="empty">이번 회차 당첨 조합이 없습니다. 최고 ${C.best}개 일치</div>`;
+}
+
+let sel=-1;
+function renderNext(){
+  const N=D.next;
+  $('#next-sub').textContent=`제${N.drw}회 · ${N.date.slice(5)}(토) 20:35 추첨 · 마감 20:00`;
+  let rows='',i=0;
+  N.groups.forEach((g,gi)=>{
+    rows+=`<tr class="grp"><td colspan="9">${gi+1}묶음 · ${String(i+1).padStart(2,'0')}~${String(i+g).padStart(2,'0')}번</td></tr><tr class="gh"><th>조합</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>합계</th><th>홀:짝</th></tr>`;
+    for(let k=0;k<g;k++,i++){
+      const c=N.combos[i],s=c.reduce((a,b)=>a+b,0),o=c.filter(n=>n%2).length;
+      rows+=`<tr data-i="${i}"><td><button class="nob" type="button" aria-pressed="false">${String(i+1).padStart(2,'0')}</button></td>${c.map(n=>`<td class="n ${cellCls[band(n)]}">${esc(n)}</td>`).join('')}<td class="sm">${s}</td><td class="sm">${o}:${6-o}</td></tr>`;
+    }
+  });
+  $('#grid tbody').innerHTML=rows;
+  const ok=N.checks.filter(c=>c.ok).length;
+  $('#copy').textContent=`${N.combos.length}조합 텍스트 복사`;
+  $('#chk-sum').textContent=`${ok}/${N.checks.length}개 항목 충족`+(N.seed!=null?` · seed ${N.seed}`:N.source?` · ${N.source}`:'');
+  $('#chk tbody').innerHTML=N.checks.map(c=>`<tr><td>${esc(c.item)}</td><td>${esc(c.detail)}</td><td class="rank">${c.ok?'충족':'미충족'}</td></tr>`).join('');
+}
+function pick(i){
+  sel=(sel===i||i<0)?-1:i;
+  document.querySelectorAll('#grid tr[data-i]').forEach(tr=>{const on=+tr.dataset.i===sel;tr.classList.toggle('sel',on);tr.querySelector('.nob').setAttribute('aria-pressed',on)});
+  if(sel<0){if(i!==-2)$('#picked').textContent='선택 해제';return}
+  const c=D.next.combos[sel];
+  $('#picked').textContent=`${String(sel+1).padStart(2,'0')}번: ${c.map(n=>String(n).padStart(2,'0')).join(' ')}`;
+  document.querySelector(`#grid tr[data-i="${sel}"]`).scrollIntoView({block:'nearest'});
+}
+
+let period='all',page=0;
+function inPeriod(r){
+  const d=pd(r.date),t=new Date();
+  if(period==='month')return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth();
+  if(period==='year')return d.getFullYear()===t.getFullYear();
+  if(period==='custom'){const f=$('#from').value,to=$('#to').value;const ds=r.date.replace(/\./g,'-');return(!f||ds>=f)&&(!to||ds<=to)}
+  return true;
+}
+function renderRecords(){
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===period));
+  $('#range').classList.toggle('on',period==='custom');
+  const R=D.records.filter(inPeriod).sort((a,b)=>b.drw-a.drw);
+  const cost=R.reduce((a,r)=>a+r.cost,0),wins=R.flatMap(r=>r.wins),prize=wins.reduce((a,w)=>a+(w.prize||0),0);
+  const k=[['참여 회차',R.length+'회'],['구매 금액',won(cost)],['당첨 횟수',wins.length+'회'],['총 당첨금',won(prize)],['회수율',cost?(prize/cost*100).toFixed(1)+'%':'-']];
+  $('#kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
+  const by=[1,2,3,4,5].map(r=>{const w=wins.filter(x=>x.rank===r);return{r,n:w.length,amt:w.reduce((a,x)=>a+(x.prize||0),0)}});
+  const mx=Math.max(1,...by.map(b=>b.n));
+  $('#bars').innerHTML=by.map(b=>`<div class="bar"><b>${b.r}등</b><div class="t"><i style="width:${b.n/mx*100}%"></i></div><span class="r">${b.n}회</span><span class="r">${won(b.amt)}</span></div>`).join('');
+  const RW=R.filter(r=>r.wins.length);
+  $('#hist-wins').innerHTML=RW.length?RW.map(r=>{const dw=DRAWS.find(d=>d[0]===r.drw);
+    const tot=r.wins.reduce((a,w)=>a+(w.prize||0),0);
+    const rk=[1,2,3,4,5].map(k=>[k,r.wins.filter(w=>w.rank===k).length]).filter(x=>x[1]).map(([k,n])=>`${k}등 ${n}개`).join(' · ');
+    return `<div class="rc"><div class="rh"><div><b class="num">${esc(r.drw)}회</b> <span class="muted">${esc(r.date)}</span></div><div class="rt"><b>${rk}</b> · ${won(tot)}</div></div>
+      ${dw?`<div class="rl"><span class="lab">1등 번호</span><div class="balls">${dw.slice(2,8).map(n=>ball(n)).join('')}<span class="plus">+</span>${ball(dw[8])}</div></div>`:''}
+      ${r.wins.map(w=>`<div class="rl mine"><span class="lab">${String(w.no).padStart(2,'0')}번 조합</span><div class="balls">${w.nums.map(n=>ball(n,!w.hits.includes(n)&&!(w.bonus&&dw&&n===dw[8]))).join('')}</div><b class="rk">${w.rank}등</b></div>`).join('')}</div>`}).join('')
+    :`<div class="empty">선택한 기간에 당첨 내역이 없습니다</div>`;
+  $('#rec-cnt').textContent=`${R.length}회 참여`;
+  $('#rec tbody').innerHTML=R.length?R.map(r=>`<tr><td style="white-space:nowrap">${esc(r.date)}</td><td class="rank">${esc(r.drw)}회</td><td>${r.wins.length?r.wins.map(w=>`<span class="tag w">${String(w.no).padStart(2,'0')}번 ${w.rank}등</span>`).join(''):`<span class="tag">낙첨 · 최고 ${r.best}개</span>`}</td><td class="r">${won(r.wins.reduce((a,w)=>a+(w.prize||0),0))}</td></tr>`).join('')
+    :`<tr><td colspan="4"><div class="empty">선택한 기간에 기록이 없습니다</div></td></tr>`;
+}
+
+const PER=20;
+function renderPast(){
+  const q=$('#q').value.trim();let L=DRAWS;
+  if(q){const t=q.split(/[\s,]+/).map(Number).filter(Boolean);
+    L=(t.length===1&&t[0]>45)?DRAWS.filter(d=>d[0]===t[0]):DRAWS.filter(d=>t.every(n=>d.slice(2,9).includes(n)));}
+  const pages=Math.max(1,Math.ceil(L.length/PER));page=Math.min(page,pages-1);
+  $('#past tbody').innerHTML=L.length?L.slice(page*PER,page*PER+PER).map(d=>`<tr><td class="rank">${esc(d[0])}회<div class="meta">${esc(d[1])}</div></td><td><div class="balls">${d.slice(2,8).map(n=>ball(n)).join('')}<span class="plus" style="font-size:18px">+</span>${ball(d[8])}</div><div class="meta pz">${d[9]?`1등 ${d[9]}명 · 1인당 ${eok(d[10])}`:'1등 없음 (당첨금 이월)'}</div></td><td class="r"><button class="sbtn" type="button" data-drw="${esc(d[0])}">판매점</button></td></tr>`).join('')
+    :`<tr><td colspan="3"><div class="empty">검색 결과가 없습니다</div></td></tr>`;
+  $('#pg').textContent=`${page+1} / ${pages} (${L.length}회)`;
+  $('#prev').disabled=page===0;$('#nextp').disabled=page>=pages-1;
+}
+
+let STORES=null;
+async function openStores(drw){
+  if(!STORES){$('#dlg-t').textContent='판매점 정보를 불러오는 중…';$('#dlg-s').textContent='';$('#dlg-b').innerHTML='';const g0=$('#dlg');try{g0.showModal()}catch(e){g0.setAttribute('open','')}
+    try{STORES=await fetch('data/stores.json?t='+Date.now()).then(r=>r.json())}catch(e){STORES={}}}
+  const d=DRAWS.find(x=>x[0]===drw),S=STORES[drw];
+  $('#dlg-t').textContent=`제${drw}회 1등 당첨 판매점`;
+  $('#dlg-s').textContent=d?`${d[1]} · ${d.slice(2,8).join(' ')} + ${d[8]}`+(d[9]?` · 1인당 ${eok(d[10])}`:''):'';
+  if(!S){$('#dlg-b').innerHTML='<div class="empty" style="margin-top:12px">이 회차 판매점 정보가 없습니다.<br>(판매점 공개는 262회부터)</div>'}
+  else{
+    const L2=S.list.map(x=>Array.isArray(x)?{name:x[0],type:x[1],addr:x[2]}:x);const cnt=t=>L2.filter(s=>s.type===t).length;
+    $('#dlg-b').innerHTML=`<p class="note">1등 ${S.total}게임 · 자동 ${cnt('자동')} · 수동 ${cnt('수동')}${cnt('반자동')?' · 반자동 '+cnt('반자동'):''}${L2.length!==S.total?` · 판매점 목록 ${L2.length}곳만 확인됨`:''}</p>`+
+      L2.map(s=>`<div class="st"><span class="k ${s.type==='자동'?'a':s.type==='수동'?'m':''}">${esc(s.type)}</span><b>${esc(s.name)}</b><span class="ad">${esc(s.addr)}</span></div>`).join('');
+  }
+  const g=$('#dlg');if(!g.open){try{g.showModal()}catch(e){g.setAttribute('open','')}}
+}
+
+async function start(){
+  try{
+    const t='?t='+Date.now();
+    const [a,b]=await Promise.all([fetch('data/latest.json'+t).then(r=>r.json()),fetch('data/draws.json'+t).then(r=>r.json())]);
+    D=a;DRAWS=b;
+  }catch(e){document.querySelector('main').innerHTML='<div class="empty" style="margin:24px 0">데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>';return}
+  $('#rec-note').textContent=`${D.records.length}회차 기록 · 갱신 ${D.updated}`;
+  const st=D.status||{};$('#banner').hidden=st.state!=='pending';$('#banner-msg').textContent=st.message||'';
+  renderConn();
+  renderTop();renderBuy();setInterval(renderBuy,60000);renderLast();renderNext();fcnt=D.next.count||D.next.combos.length;if(D.next.focus){fsel=D.next.focus.nums;const i=LEVELS.findIndex(l=>l[0]===D.next.level);flev=i<0?1:i}bought=loadBought();applyBought();renderFocus();renderRecords();renderPast();route();
+}
+
+window.addEventListener('hashchange',route);
+/* 구매 조합: 기본은 전체 구매, '일부만 샀어요'로만 수정 */
+const BKEY=()=>'pending-bought-'+D.next.drw;
+let bought=null,editing=false,snap=null;
+const loadBought=()=>{try{const v=JSON.parse(localStorage.getItem(BKEY()));if(v&&v.base===D.next.updated&&Array.isArray(v.b))return new Set(v.b)}catch(e){}return new Set(D.next.bought||D.next.combos.map((_,i)=>i))};
+const kstNow=()=>new Date(Date.now()+9*3600e3);
+function closed(){const [y,m,d]=D.next.date.split('.').map(Number);return kstNow().getTime()>=Date.UTC(y,m-1,d,20,0)}
+/* GitHub 연결: 이 기기에만 저장되는 토큰으로 워크플로 실행 요청 */
+const REPO='DAZZ9137/Lotto-Challenge',TK='gh-token';
+const token=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
+async function dispatch(wf,inputs){
+  if(!token())throw new Error('먼저 아래 \'앱 연결 설정\'에서 GitHub 토큰을 저장하세요');
+  const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`,{method:'POST',headers:{'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main',inputs})});
+  if(r.status!==204)throw new Error(r.status===401||r.status===403?'토큰 권한을 확인하세요 ('+r.status+')':'요청 실패 ('+r.status+')');
+}
+function waitUpdate(msgEl,label){
+  const base=D.next.updated;let n=0;msgEl.textContent=`${label} 요청 완료 · GitHub에서 처리 중 (보통 1~3분)…`;
+  const iv=setInterval(async()=>{n++;try{const x=await fetch('data/latest.json?t='+Date.now()).then(r=>r.json());
+    if(x.next&&x.next.updated!==base){clearInterval(iv);msgEl.textContent='반영 완료 · 화면을 새로 불러옵니다';setTimeout(()=>location.reload(),800)}}catch(e){}
+    if(n>=24){clearInterval(iv);msgEl.textContent='처리가 늦어지고 있습니다. 잠시 후 새로고침해 주세요.'}},20000);
+}
+function renderConn(){const has=!!token();$('#conn-st').textContent=has?'연결됨 (이 기기)':'연결 안 됨';$('#tk').value='';$('#tk-del').hidden=!has}
+function applyBought(){
+  const n=D.next.combos.length,k=bought.size;
+  $('#grid').classList.toggle('edit',editing);
+  document.querySelectorAll('#grid tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('no',!bought.has(i))});
+  $('#savebar').classList.toggle('on',editing);
+  $('#sb-txt').textContent=`${k}/${n}조합 구매 · ${won(k*1000)}`;
+  $('#part-open').hidden=editing;
+  $('#picked').textContent=editing?'산 조합만 체크된 상태로 두고, 안 산 조합번호를 눌러 해제한 뒤 저장하세요.':'조합번호를 누르면 그 줄이 굵은 테두리로 표시됩니다. ↑↓ 키로 이동';
+  const lock=closed();
+  $('#focus-open').disabled=lock;
+  $('#buy-st').innerHTML=(lock?`<b>제${D.next.drw}회 도전 조합 확정</b> · `:`토 20:00 판매 마감 때 이 화면의 조합이 <b>도전 조합으로 자동 확정</b>됩니다 · `)+
+    (k===n?`구매 <b>${n}조합 전체</b> (${won(n*1000)})`:`<b>일부만 구매</b> ${k}/${n}조합 (${won(k*1000)}) 저장됨`);
+}
+$('#part-open').addEventListener('click',()=>{editing=true;snap=new Set(bought);sel=-1;pick(-2);applyBought()});
+$('#sb-cancel').addEventListener('click',()=>{bought=snap;editing=false;applyBought()});
+$('#sb-save').addEventListener('click',async()=>{
+  if(!bought.size){$('#sb-txt').textContent='최소 1조합은 남겨 주세요';return}
+  const list=[...bought].sort((a,b)=>a-b),all=list.length===D.next.combos.length;
+  $('#sb-txt').textContent='저장 요청 중…';
+  try{await dispatch('purchase.yml',{bought:all?'all':list.map(i=>i+1).join(',')});
+    try{localStorage.setItem(BKEY(),JSON.stringify({base:D.next.updated,b:list}))}catch(e){}
+    editing=false;applyBought();waitUpdate($('#picked'),'구매 저장');
+  }catch(e){$('#sb-txt').textContent=e.message}
+});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.nob');if(!b)return;const i=+b.closest('tr').dataset.i;
+  if(editing){bought.has(i)?bought.delete(i):bought.add(i);applyBought()}else pick(i)});
+document.addEventListener('keydown',e=>{
+  if(!$('#p-next').classList.contains('on')||sel<0)return;
+  if(e.key==='ArrowDown'&&sel<D.next.combos.length-1){e.preventDefault();pick(sel+1)}
+  if(e.key==='ArrowUp'&&sel>0){e.preventDefault();pick(sel-1)}
+});
+$('#copy').addEventListener('click',async()=>{
+  const txt=D.next.combos.map((c,i)=>String(i+1).padStart(2,'0')+'. '+c.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('#copy').textContent='복사됨'}catch(e){$('#copy').textContent='복사 실패: 길게 눌러 선택'}
+  setTimeout(()=>$('#copy').textContent=`${D.next.combos.length}조합 텍스트 복사`,1800);
+});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.p;renderRecords()}));
+['#from','#to'].forEach(s=>$(s).addEventListener('change',renderRecords));
+const LEVELS=[[20,5,'약하게'],[24,6,'보통'],[28,7,'강하게'],[32,8,'최대']];
+const COUNTS=[10,15,20,25,30];
+let fsel=[],flev=1,fcnt=25;
+function renderFocus(){
+  $('#cnt').innerHTML=COUNTS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===fcnt}">${c}개<small>${c/10}만원</small></button>`).join('');
+  $('#npick').innerHTML=Array.from({length:45},(_,i)=>i+1).map(n=>`<button type="button" class="c${band(n)}" data-n="${n}" aria-pressed="${fsel.includes(n)}">${n}</button>`).join('');
+  $('#seg').innerHTML=LEVELS.map(([p,k,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===flev}">${t}<small>${p}% · ${Math.round(fcnt*p/100)}회</small></button>`).join('');
+  const prev=fsel.filter(n=>D.last.nums.includes(n));
+  $('#fs-note').textContent=(fsel.length?`선택 ${fsel.length}/5 · 일반 번호는 ${Math.floor(fcnt*6/45)}~${Math.ceil(fcnt*6/45)}회`:'번호를 눌러 선택하세요')+(prev.length?` · ${prev.join(', ')}번은 직전 회차 번호라 집중 정도가 자동으로 낮아질 수 있습니다`:'');
+  $('#focus-lbl').textContent=`${fcnt}개 · `+(fsel.length?`집중 ${fsel.join('·')} (${LEVELS[flev][0]}%)`:'집중 번호 미지정');
+}
+$('#cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fcnt=+b.dataset.c;renderFocus()}});
+$('#focus-open').addEventListener('click',()=>{renderFocus();const g=$('#fsheet');try{g.showModal()}catch(e){g.setAttribute('open','')}});
+$('#fs-x').addEventListener('click',()=>$('#fsheet').close());
+$('#fsheet').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$('#npick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
+  if(fsel.includes(n))fsel=fsel.filter(x=>x!==n);else if(fsel.length<5)fsel=[...fsel,n].sort((a,b)=>a-b);renderFocus()});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flev=+b.dataset.i;renderFocus()}});
+$('#fs-clear').addEventListener('click',()=>{fsel=[];renderFocus()});
+$('#fs-go').addEventListener('click',async()=>{
+  if(closed()){$('#fs-note').textContent='판매 마감 이후에는 다시 만들 수 없습니다';return}
+  $('#fs-note').textContent='요청 중…';
+  try{await dispatch('regenerate.yml',{count:String(fcnt),focus:fsel.join(' '),level:String(LEVELS[flev][0])});
+    $('#fsheet').close();waitUpdate($('#picked'),`${fcnt}개${fsel.length?' · 집중 '+fsel.join('·'):''} 다시 만들기`);
+  }catch(e){$('#fs-note').textContent=e.message}
+});
+$('#tk-save').addEventListener('click',()=>{const v=$('#tk').value.trim();if(!v)return;try{localStorage.setItem(TK,v)}catch(e){}renderConn()});
+$('#tk-del').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}renderConn()});
+$('#past').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(b)openStores(+b.dataset.drw)});
+$('#last-store').addEventListener('click',()=>openStores(D.last.drw));
+$('#dlg-x').addEventListener('click',()=>{const g=$('#dlg');g.close?g.close():g.removeAttribute('open')});
+$('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$('#q').addEventListener('input',()=>{page=0;renderPast()});
+$('#prev').addEventListener('click',()=>{page--;renderPast()});
+$('#nextp').addEventListener('click',()=>{page++;renderPast()});
+start();
+}
+</script>
+</body>
+</html>

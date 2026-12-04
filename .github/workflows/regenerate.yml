@@ -1,0 +1,28 @@
+name: 조합 다시 만들기
+on:
+  workflow_dispatch:
+    inputs:
+      count: { description: '조합 수', required: true, default: '25', type: choice, options: ['10','15','20','25','30'] }
+      focus: { description: '집중 번호 (최대 5개, 공백 구분)', required: false, default: '' }
+      level: { description: '집중 정도(%)', required: true, default: '24', type: choice, options: ['20','24','28','32'] }
+permissions:
+  contents: write
+concurrency:
+  group: lotto-data
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 다시 만들기
+        env: { COUNT: '${{ inputs.count }}', FOCUS: '${{ inputs.focus }}', LEVEL: '${{ inputs.level }}' }
+        run: python engine/app.py regen --count "$COUNT" --focus "$FOCUS" --level "$LEVEL"
+      - name: 저장
+        run: |
+          git config user.name "lotto-bot"; git config user.email "lotto-bot@users.noreply.github.com"
+          git add data && git commit -m "조합 다시 만들기 ($COUNT개 · 집중 $FOCUS)" && git pull --rebase && git push
+        env: { COUNT: '${{ inputs.count }}', FOCUS: '${{ inputs.focus }}' }
