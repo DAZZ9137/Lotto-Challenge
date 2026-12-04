@@ -186,11 +186,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <tbody></tbody></table></div>
   <div class="savebar" id="savebar" role="region" aria-label="구매 조합 저장"><span id="sb-txt"></span><button class="btn" id="sb-cancel" type="button">취소</button><button class="btn pri" id="sb-save" type="button">저장</button></div>
   <details class="sec"><summary><b>앱 연결 설정</b> <span class="muted" id="conn-st"></span></summary>
-    <p class="note">토큰은 이 기기가 '구매 저장'과 '다시 만들기'를 GitHub에 요청할 수 있게 해 주는 열쇠입니다. <b>기기마다 처음 한 번</b> 넣으면 됩니다. 다시 넣어야 하는 경우: ① 휴대폰을 바꾸거나 다른 브라우저로 열 때 ② 아이폰에서 Safari와 홈 화면 앱은 저장 공간이 달라서, 홈 화면 앱으로 쓰면 그 안에서 한 번 더 ③ 방문 기록·웹사이트 데이터를 지운 뒤 ④ GitHub에서 토큰을 삭제·재발급했을 때 (위 상태가 '토큰 미저장'이거나 저장 시 권한 오류가 나면 다시 넣으세요). 보기·자동 갱신에는 필요 없습니다.</p>
+    <p class="note" style="display:flex;align-items:center;gap:8px">구매 저장·다시 만들기를 쓰려면 이 기기에 토큰을 한 번 넣어 주세요. <button class="qm" id="help-open" type="button" aria-label="앱 연결 설정 도움말">?</button></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:12em"><button class="btn" id="tk-save" type="button">저장</button><button class="btn" id="tk-del" type="button">삭제</button></div>
-  </details>
-  <details class="sec"><summary><b>생성 조건 검증표</b> <span class="muted" id="chk-sum"></span></summary>
-    <div class="scroll"><table id="chk"><thead><tr><th>항목</th><th>결과</th><th>판정</th></tr></thead><tbody></tbody></table></div>
   </details>
 </section>
 
@@ -272,6 +269,9 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 18px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .dh h3{margin:0;font-size:20px}
 .dh .btn{white-space:nowrap;flex:none}
+.qm{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.help p{margin:10px 0;font-size:15px}.help ul{margin:4px 0 10px;padding-left:20px;font-size:15px}.help li{margin:3px 0}
+.ver{padding:8px 16px 32px;text-align:center;font-size:12px;color:var(--sub)}
 .db{padding:6px 18px 18px;overflow:auto}
 .st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .st .k{grid-row:span 2;align-self:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel);white-space:nowrap}
@@ -322,11 +322,24 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <div class="frow"><button class="btn" id="fs-clear" type="button">지정 해제</button><button class="btn pri" id="fs-go" type="button">이 조건으로 다시 만들기</button></div>
   </div>
 </dialog>
+<dialog id="help" aria-labelledby="help-t">
+  <div class="dh"><div><h3 id="help-t">앱 연결 설정이란?</h3></div><button class="btn" id="help-x" type="button">닫기</button></div>
+  <div class="db help">
+    <p><b>토큰</b>은 이 기기가 GitHub에 '구매 저장'과 '다시 만들기'를 요청할 수 있게 해 주는 열쇠입니다. 화면 보기와 일요일 자동 갱신에는 필요 없습니다.</p>
+    <p><b>언제 넣나요?</b> 기기마다 처음 한 번만 넣으면 됩니다. 매주 할 일은 없습니다.</p>
+    <p><b>다시 넣어야 하는 경우</b></p>
+    <ul><li>휴대폰을 바꾸거나 다른 브라우저·PC에서 열 때</li><li>아이폰에서 Safari로 쓰다가 홈 화면 앱으로 바꿨을 때 (저장 공간이 따로)</li><li>방문 기록·웹사이트 데이터를 지웠을 때</li><li>GitHub에서 토큰을 삭제·재발급했을 때</li></ul>
+    <p><b>알아보는 방법</b> '토큰 미저장'이 보이거나 저장할 때 권한 오류가 나면 다시 넣으세요.</p>
+    <p><b>토큰 만들기</b> GitHub → Settings → Developer settings → Fine-grained tokens → 저장소 Lotto-Challenge만 선택 → Actions: Read and write</p>
+    <p class="muted" style="font-size:13px">토큰은 이 기기 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다. 남에게 공유하지 마세요.</p>
+  </div>
+</dialog>
 <dialog id="dlg" aria-labelledby="dlg-t">
   <div class="dh"><div><h3 id="dlg-t"></h3><div class="muted" id="dlg-s" style="font-size:14px"></div></div><button class="btn" id="dlg-x" type="button" aria-label="닫기">닫기</button></div>
   <div class="db" id="dlg-b"></div>
 </dialog>
 </main>
+<footer class="wrap ver" id="ver"></footer>
 
 
 <script>
@@ -400,8 +413,6 @@ function renderNext(){
   $('#grid tbody').innerHTML=rows;
   const ok=N.checks.filter(c=>c.ok).length;
   $('#copy').textContent=`${N.combos.length}조합 텍스트 복사`;
-  $('#chk-sum').textContent=`${ok}/${N.checks.length}개 항목 충족`+(N.seed!=null?` · seed ${N.seed}`:N.source?` · ${N.source}`:'');
-  $('#chk tbody').innerHTML=N.checks.map(c=>`<tr><td>${esc(c.item)}</td><td>${esc(c.detail)}</td><td class="rank">${c.ok?'충족':'미충족'}</td></tr>`).join('');
 }
 function pick(i){
   sel=(sel===i||i<0)?-1:i;
@@ -487,10 +498,15 @@ async function start(){
   $('#rec-note').textContent=`${D.records.length}회차 기록 · 갱신 ${D.updated}`;
   const st=D.status||{};$('#banner').hidden=st.state!=='pending';$('#banner-msg').textContent=st.message||'';
   renderConn();
+  $('#ver').textContent=`로또 도전 노트 v${APP_VER} (${APP_DATE}) · 데이터 갱신 ${D.updated} · 반영 회차 ${D.last.drw}회`;
   renderTop();renderBuy();setInterval(renderBuy,60000);renderLast();renderNext();fcnt=D.next.count||D.next.combos.length;if(D.next.focus){fsel=D.next.focus.nums;const i=LEVELS.findIndex(l=>l[0]===D.next.level);flev=i<0?1:i}bought=loadBought();applyBought();renderFocus();renderRecords();renderPast();route();
 }
 
 window.addEventListener('hashchange',route);
+const APP_VER='1.2.0',APP_DATE='2026-12-04';
+$('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
+$('#help-x').addEventListener('click',()=>$('#help').close());
+$('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 const TM={auto:'자동 (기기 설정)',light:'라이트',dark:'다크'},TORD=['auto','light','dark'];
 function getTheme(){try{return localStorage.getItem('theme')||'auto'}catch(e){return'auto'}}
 function renderTheme(){const t=getTheme();if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;$('#thm').setAttribute('aria-label','화면 모드: '+TM[t]+' · 눌러서 바꾸기')}
@@ -517,7 +533,7 @@ function waitUpdate(msgEl,label){
     if(x.next&&x.next.updated!==base){clearInterval(iv);msgEl.textContent='반영 완료 · 화면을 새로 불러옵니다';setTimeout(()=>location.reload(),800)}}catch(e){}
     if(n>=24){clearInterval(iv);msgEl.textContent='처리가 늦어지고 있습니다. 잠시 후 새로고침해 주세요.'}},20000);
 }
-function renderConn(){const has=!!token();$('#conn-st').textContent=has?'토큰 저장됨 · 다시 만들기·구매 저장 사용 가능':'토큰 미저장 · 다시 만들기·구매 저장 버튼 사용 전 필요';$('#tk').value='';$('#tk-del').hidden=!has}
+function renderConn(){const has=!!token();$('#conn-st').textContent=has?'연결됨':'토큰 미저장';$('#tk').value='';$('#tk-del').hidden=!has}
 function applyBought(){
   const n=D.next.combos.length,k=bought.size;
   $('#grid').classList.toggle('edit',editing);
