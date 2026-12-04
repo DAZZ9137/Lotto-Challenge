@@ -497,7 +497,7 @@ async function openStores(drw){
     L2.forEach(g=>{const ks=Object.keys(g.types),n=Object.values(g.types).reduce((a,b)=>a+b,0);g.n=n;g.type=ks.length===1?ks[0]:'혼합';g.label=ks.length===1?ks[0]:ks.map(k=>k+g.types[k]).join('·')});
     const cnt=t=>raw.filter(s=>s.type===t).length;
     $('#dlg-b').innerHTML=`<p class="note">1등 ${S.total}게임 · 자동 ${cnt('자동')} · 수동 ${cnt('수동')}${cnt('반자동')?' · 반자동 '+cnt('반자동'):''}${raw.length!==S.total?` · 판매점 목록 ${raw.length}게임분만 확인됨`:''} · 지역순</p>`+
-      L2.map(s=>`<div class="st"><span class="k ${s.type==='자동'?'a':s.type==='수동'?'m':''}">${esc(s.label)}</span><b>${esc(s.name)}${s.n>1?` <span class="gm">${s.n}게임</span>`:''}</b><span class="ad">${esc(s.addr)}</span>${/dhlottery|인터넷/.test(s.addr+s.name)?'':`<span class="mp"><a href="https://map.naver.com/p/search/${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 보기" style="color:#03a94d"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>네이버</a><a href="https://map.kakao.com/?q=${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="다음(카카오)지도에서 보기" style="color:#3a7bd5"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>다음</a></span>`}</div>`).join('');
+      L2.map(s=>`<div class="st"><span class="k ${s.type==='자동'?'a':s.type==='수동'?'m':''}">${esc(s.label)}</span><b>${esc(s.name)}${s.n>1?` <span class="gm">${s.n}게임</span>`:''}</b><span class="ad">${esc(s.addr)}</span>${/dhlottery|인터넷/.test(s.addr+s.name)?'':`<span class="mp"><a class="nmap" data-q="${esc(s.addr+' '+s.name)}" href="https://map.naver.com/p/search/${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 보기" style="color:#03a94d"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>네이버</a><a href="https://map.kakao.com/?q=${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="다음(카카오)지도에서 보기" style="color:#3a7bd5"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>다음</a></span>`}</div>`).join('');
   }
   const g=$('#dlg');if(!g.open){try{g.showModal()}catch(e){g.setAttribute('open','')}}
 }
@@ -516,7 +516,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.8',APP_DATE='2026-12-04';
+const APP_VER='1.2.9',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
@@ -618,6 +618,17 @@ $('#tk-save').addEventListener('click',()=>{const v=$('#tk').value.trim();if(!v)
 $('#tk-del').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}renderConn()});
 $('#past').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(b)openStores(+b.dataset.drw)});
 $('#last-store').addEventListener('click',()=>openStores(D.last.drw));
+/* 네이버지도: 휴대폰에서는 앱으로 열고, 앱이 없으면 웹으로 */
+$('#dlg-b').addEventListener('click',e=>{
+  const a=e.target.closest('a.nmap');if(!a)return;
+  const ua=navigator.userAgent,q=encodeURIComponent(a.dataset.q),app='io.github.dazz9137.lotto',web=a.href;
+  if(/Android/i.test(ua)){e.preventDefault();
+    location.href=`intent://search?query=${q}&appname=${app}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(web)};end`;}
+  else if(/iPhone|iPad|iPod/i.test(ua)){e.preventDefault();
+    const t=setTimeout(()=>{if(!document.hidden)location.href=web},1500);
+    document.addEventListener('visibilitychange',function v(){if(document.hidden){clearTimeout(t);document.removeEventListener('visibilitychange',v)}});
+    location.href=`nmap://search?query=${q}&appname=${app}`;}
+});
 $('#dlg-x').addEventListener('click',()=>{const g=$('#dlg');g.close?g.close():g.removeAttribute('open')});
 $('#dlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 $('#q').addEventListener('input',()=>{page=0;renderPast()});
