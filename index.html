@@ -269,7 +269,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 .kpi span{font-size:11px}.kpi b{font-size:17px;line-height:1.2}}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,12,16,.55)}
-.dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:18px 18px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh{position:sticky;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:16px 18px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dh>div{display:contents}
+.dh>div>:not(h3){grid-column:1/-1;grid-row:2}
 .dh h3{margin:0;font-size:clamp(17px,5.2vw,20px);white-space:nowrap}
 .dh .btn{white-space:nowrap;flex:none}
 .qm{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer;padding:0}
@@ -506,7 +508,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.3',APP_DATE='2026-12-04';
+const APP_VER='1.2.4',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
