@@ -198,7 +198,14 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .range{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .range.on{display:flex}
 input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rkc{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;background:var(--panel);color:var(--sub);text-align:center}
+.rkc .rkl{font-size:13px;font-weight:700}
+.rkc b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.rkc b small{font-family:"Noto Sans KR",sans-serif;font-size:12px;margin-left:1px}
+.rkc .rka{font-size:12px;white-space:nowrap}
+.rkc.on{background:var(--yl);color:var(--ink)}
 .kpi{background:var(--panel);border-radius:14px;padding:14px}
 .kpi span{display:block;font-size:13px;color:var(--sub)}
 .kpi b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(22px,4vw,28px);white-space:nowrap}
@@ -226,7 +233,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
     <div class="range" id="range"><input type="date" id="from" aria-label="시작일"> ~ <input type="date" id="to" aria-label="종료일"></div>
     <div class="kpis" id="kpis"></div>
   </div>
-  <div class="sec"><h3>등수별 당첨 횟수·금액</h3><div class="bars" id="bars"></div></div>
+  <div class="sec"><h3>등수별 당첨</h3><div class="ranks" id="bars"></div></div>
   <div class="sec"><h3>당첨 내역</h3><div class="wins" id="hist-wins"></div></div>
   <details class="sec"><summary><b>회차별 참여 기록</b> <span class="muted" id="rec-cnt"></span></summary>
     <div class="scroll"><table id="rec"><thead><tr><th>추첨일</th><th>회차</th><th>결과</th><th class="r">당첨금</th></tr></thead><tbody></tbody></table></div>
@@ -264,8 +271,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 .win .meta,#past .meta.pz{margin-top:4px}
 #past .meta{font-size:12px;color:var(--sub);font-family:"Noto Sans KR",sans-serif;font-weight:400;white-space:nowrap}
 @media(max-width:600px){#past .sbtn{padding:4px 8px}
-.kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
-.kpi{padding:8px 10px;border-radius:10px}.kpi.s{grid-column:span 2}.kpi.l{grid-column:span 3}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.kpi{padding:8px 10px;border-radius:10px}
 .kpi span{font-size:11px}.kpi b{font-size:17px;line-height:1.2}}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,12,16,.55)}
@@ -352,6 +359,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const sw=n=>{n=Number(n);return n<1e6?won(n):n<1e8?(Math.round(n/1e3)/10).toLocaleString('ko-KR')+'만원':(Math.round(n/1e7)/10).toLocaleString('ko-KR')+'억원'};
 const eok=n=>{n=Number(n);const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);return (e?e+'억 ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'};
 const band=n=>Math.min(Math.floor((n-1)/10),4)+1;
 const cellCls=['','y','b','rr','g','n5'];
@@ -441,11 +449,12 @@ function renderRecords(){
   $('#range').classList.toggle('on',period==='custom');
   const R=D.records.filter(inPeriod).sort((a,b)=>b.drw-a.drw);
   const cost=R.reduce((a,r)=>a+r.cost,0),wins=R.flatMap(r=>r.wins),prize=wins.reduce((a,w)=>a+(w.prize||0),0);
-  const k=[['참여 회차',R.length+'회','s'],['당첨 횟수',wins.length+'회','s'],['회수율',cost?(prize/cost*100).toFixed(1)+'%':'-','s'],['구매 금액',won(cost),'l'],['총 당첨금',won(prize),'l']];
-  $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi ${c}"><span>${a}</span><b>${b}</b></div>`).join('');
+  const wr=R.filter(r=>r.wins.length).length;
+  const k=[['참여 회차',R.length+'회'],['구매 금액',cost<1e8?won(cost):eok(cost)],['회수율',cost?(prize/cost*100).toFixed(1)+'%':'-'],['당첨 회차',wr+'회'],['당첨 개수',wins.length+'개'],['총 당첨금',prize<1e8?won(prize):eok(prize)]];
+  $('#kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join('');
   const by=[1,2,3,4,5].map(r=>{const w=wins.filter(x=>x.rank===r);return{r,n:w.length,amt:w.reduce((a,x)=>a+(x.prize||0),0)}});
-  const mx=Math.max(1,...by.map(b=>b.n));
-  $('#bars').innerHTML=by.map(b=>`<div class="bar"><b>${b.r}등</b><div class="t"><i style="width:${b.n/mx*100}%"></i></div><span class="r">${b.n}회</span><span class="r">${won(b.amt)}</span></div>`).join('');
+
+  $('#bars').innerHTML=by.map(b=>`<div class="rkc${b.n?' on':''}"><span class="rkl">${b.r}등</span><b>${b.n}<small>회</small></b><span class="rka">${b.n?sw(b.amt):'-'}</span></div>`).join('');
   const RW=R.filter(r=>r.wins.length);
   $('#hist-wins').innerHTML=RW.length?RW.map(r=>{const dw=DRAWS.find(d=>d[0]===r.drw);
     const tot=r.wins.reduce((a,w)=>a+(w.prize||0),0);
@@ -508,7 +517,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.4',APP_DATE='2026-12-04';
+const APP_VER='1.2.5',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
