@@ -69,7 +69,7 @@ button{font:inherit;color:inherit}
 .buy b{color:var(--ink)}
 .buy .dot{width:9px;height:9px;border-radius:50%;background:var(--n);display:inline-block;margin-right:6px}
 .buy.off .dot{background:var(--r)}
-.buy .hrs{font-size:13px}
+.buy .hrs{font-size:clamp(11.5px,3.5vw,13px);white-space:nowrap}
 @media(max-width:600px){.buy .hrs{flex-basis:100%}}
 </style>
 <nav class="tabs" aria-label="페이지"><div class="wrap">
@@ -392,9 +392,8 @@ function renderBuy(){
   if(open)st=sat?`<b>지금 구매 가능</b> · 이번 회차 마감까지 ${hm(end-m)}`:`<b>지금 구매 가능</b> · 오늘 24:00까지`;
   else if(sat&&m>=1200)st=`<b>이번 회차 판매 마감</b> · 일요일 06:00 다음 회차 판매 시작`;
   else st=`<b>판매 시간 아님</b> · 06:00 판매 재개`;
-  const mob=(day>=1&&day<=5)?'모바일 구매 가능(평일 06~24시)':'주말은 모바일 구매 불가 · PC나 판매점 이용';
   const b=$('#buy');b.classList.toggle('off',!open);
-  b.innerHTML=`<span><span class="dot"></span>${st}</span><span class="hrs">판매시간 일~금 06:00~24:00 · 토 06:00~20:00</span><span class="hrs mob">${mob}</span>`;
+  b.innerHTML=`<span><span class="dot"></span>${st}</span><span class="hrs">일~금 06~24시 · 토 06~20시 · 모바일 평일 06~24시</span>`;
 }
 
 function renderLast(){
@@ -517,7 +516,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.5',APP_DATE='2026-12-04';
+const APP_VER='1.2.6',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
