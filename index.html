@@ -155,20 +155,29 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.grid col.cn{width:44px}.grid col.cs{width:40px}.grid col.co{width:44px}.grid td.n{font-size:15px}.grid .sm{font-size:12px}.nob{font-size:15px}}
 </style>
 <section class="page" id="p-next" aria-labelledby="h-next">
-  <h2 id="h-next">다음 회차 도전 번호</h2>
+  <div class="ttl"><h2 id="h-next">다음 회차 도전 번호</h2><button class="howb" id="how-open" type="button" aria-haspopup="dialog"><span aria-hidden="true">?</span>사용법</button></div>
   <div class="muted" id="next-sub" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
   <div class="legend"><span><i class="y"></i>1~10</span><span><i class="b"></i>11~20</span><span><i class="rr"></i>21~30</span><span><i class="g"></i>31~40</span><span><i class="n5"></i>41~45</span></div>
-  <div class="tools">
-    <button class="btn" id="copy" type="button">25조합 텍스트 복사</button>
+  <div class="tools t2">
+    <button class="btn" id="copy" type="button">텍스트 복사</button>
+    <button class="btn" id="cnt-open" type="button" aria-haspopup="dialog">조합 설정 <span id="cnt-lbl" class="muted" style="font-weight:500"></span></button>
     <button class="btn" id="part-open" type="button">일부만 샀어요</button>
-    <button class="btn" id="focus-open" type="button" aria-haspopup="dialog">조합 설정 <span id="focus-lbl" class="muted" style="font-weight:500">25개 · 집중 번호 미지정</span></button>
+    <button class="btn pri" id="shuffle" type="button">번호 섞기</button>
   </div>
   <div class="status" id="buy-st"></div>
-  <p class="picked" id="picked" aria-live="polite">줄을 누르면 굵은 테두리로 표시됩니다. ↑↓ 키로 이동</p>
+  <p class="picked"><span id="picked" aria-live="polite">줄을 누르면 굵은 테두리로 표시됩니다. ↑↓ 키로 이동</span> <button class="link" id="undo" type="button" hidden>되돌리기</button></p>
   <style>
   .status{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);margin-bottom:6px}
   .status b{color:var(--ink)}
   .picked{margin:0 0 8px}
+  .ttl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ttl h2{margin:0 0 4px}
+  .howb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px 4px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+  .howb span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px}
+  .howb:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+  .t2{display:grid;grid-template-columns:repeat(4,max-content)}
+  .t2 [hidden]{display:none}
+  @media(max-width:600px){.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.t2 .btn{padding:8px 10px;white-space:nowrap}}
   .grid.edit .nob{background:var(--ink);color:var(--bg)}
   .grid.edit .nob::before{content:"✓ ";font-family:"Noto Sans KR",sans-serif;font-size:12px}
   .grid tr.no td{opacity:.3}
@@ -185,11 +194,6 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <colgroup><col class="cn"><col><col><col><col><col><col><col class="cs"><col class="co"></colgroup>
     <tbody></tbody></table></div>
   <div class="savebar" id="savebar" role="region" aria-label="구매 조합 저장"><span id="sb-txt"></span><button class="btn" id="sb-cancel" type="button">취소</button><button class="btn pri" id="sb-save" type="button">저장</button></div>
-  <details class="sec"><summary><b>앱 연결 설정</b> <span class="muted" id="conn-st"></span></summary>
-    <p class="note" style="display:flex;align-items:center;gap:8px">구매 저장·다시 만들기를 쓰려면 이 기기에 토큰을 한 번 넣어 주세요. <button class="qm" id="help-open" type="button" aria-label="앱 연결 설정 도움말">?</button></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:12em"><button class="btn" id="tk-save" type="button">저장</button><button class="btn" id="tk-del" type="button">삭제</button></div>
-    <p class="note" id="tk-msg" aria-live="polite" style="margin-top:6px"></p>
-  </details>
 </section>
 
 <style>
@@ -198,6 +202,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .range{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .range.on{display:flex}
+textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
 input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .ranks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -238,6 +243,13 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
   <div class="sec"><h3>당첨 내역</h3><div class="wins" id="hist-wins"></div></div>
   <details class="sec"><summary><b>회차별 참여 기록</b> <span class="muted" id="rec-cnt"></span></summary>
     <div class="scroll"><table id="rec"><thead><tr><th>추첨일</th><th>회차</th><th>결과</th><th class="r">당첨금</th></tr></thead><tbody></tbody></table></div>
+  </details>
+  <details class="sec" id="bk"><summary><b>기록 백업 · 복원</b> <span class="muted" style="font-size:14px">이 기기에만 저장됨</span></summary>
+    <p class="note" style="display:flex;align-items:center;gap:8px">브라우저나 기기를 바꾸면 기록이 따로 저장됩니다. 바꾸기 전에 백업해 두세요. <button class="qm" id="help-open" type="button" aria-label="기록 저장 안내">?</button></p>
+    <div class="tools" style="margin:10px 0 6px"><button class="btn" id="bk-copy" type="button">백업 코드 복사</button><button class="btn" id="bk-file" type="button">백업 파일 저장</button></div>
+    <textarea id="bk-code" rows="3" placeholder="백업 코드를 붙여 넣으세요 (LOTTO1~ 로 시작)" style="width:100%"></textarea>
+    <div class="tools" style="margin:6px 0"><button class="btn pri" id="bk-restore" type="button">기록 복원</button><button class="btn" id="bk-open" type="button">백업 파일 불러오기</button><input type="file" id="bk-in" accept=".json,.txt,application/json,text/plain" hidden></div>
+    <p class="note" id="bk-msg" aria-live="polite"></p>
   </details>
 </section>
 
@@ -311,7 +323,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <dialog id="fsheet" aria-labelledby="fs-t">
-  <div class="dh"><div><h3 id="fs-t">조합 설정</h3><div class="muted" style="font-size:14px">바꾸고 '다시 만들기'를 누르면 새 조합으로 바뀝니다</div></div><button class="btn" id="fs-x" type="button">닫기</button></div>
+  <div class="dh"><div><h3 id="fs-t">조합 설정</h3><div class="muted" style="font-size:14px">이번 주 공용 <span id="fs-pool">50</span>개 세트 안에서 고릅니다</div></div><button class="btn" id="fs-x" type="button">닫기</button></div>
   <div class="db">
     <div class="muted" style="font-size:13px;margin:10px 0 6px">조합 수</div>
     <div class="seg" id="cnt" role="group" aria-label="조합 수 빠른 선택" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
@@ -327,24 +339,33 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     .stepper output{display:grid;place-items:center;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;line-height:1.15;text-align:center}
     .stepper output small{font-weight:400;font-size:11px;opacity:.8}
     </style>
-    <div class="muted" style="font-size:13px;margin-top:16px">집중 번호 · 더 자주 넣을 번호 (최대 5개, 안 골라도 됨)</div>
-    <div class="npick" id="npick"></div>
-    <div class="muted" style="font-size:13px;margin-bottom:6px">집중 정도 (전체 조합 중 들어가는 비율)</div>
-    <div class="seg" id="seg" role="group" aria-label="집중 정도"></div>
-    <p class="note" id="fs-note"></p>
-    <div class="frow"><button class="btn" id="fs-clear" type="button">지정 해제</button><button class="btn pri" id="fs-go" type="button">이 조건으로 다시 만들기</button></div>
+    <p class="note" id="fs-note">홀짝 비율과 번호별 출현 횟수가 고르게 되도록 골라 드립니다. 이 개수는 다음 주에도 그대로 쓰입니다.</p>
+    <div class="frow"><button class="btn pri" id="fs-go" type="button">이 개수로 다시 고르기</button></div>
+  </div>
+</dialog>
+<dialog id="how" aria-labelledby="how-t">
+  <div class="dh"><div><h3 id="how-t">도전 번호는 이렇게 작동해요</h3></div><button class="btn" id="how-x" type="button">닫기</button></div>
+  <div class="db help">
+    <p id="how-fixed" class="status" hidden></p>
+    <p><b>① 매주 일요일 아침, 번호 50세트가 새로 만들어져요</b><br>이번 주에 쓸 번호 조합 50개를 자동으로 만들어요. 이 앱을 쓰는 사람은 모두 똑같은 50개를 받아요.</p>
+    <p><b>② 그중에서 내가 정한 개수만큼만 보여 줘요</b><br>'조합 설정'에서 개수(1~50개)를 정하면, 50개 중에서 그만큼 골라 1번부터 차례로 보여 줘요. 정한 개수는 다음 주에도 그대로예요.</p>
+    <p><b>③ 마음에 안 들면 '번호 섞기'</b><br>누를 때마다 50개 안에서 다른 조합으로 다시 골라요. 홀짝이나 특정 번호가 한쪽으로 몰리지 않게 골라 줘요. 바로 전 조합으로 돌아가려면 '되돌리기'를 누르세요.</p>
+    <p><b>④ 산 만큼 표시하기</b><br>전부 샀으면 그대로 두면 돼요. 일부만 샀으면 '일부만 샀어요'를 누르고, 안 산 줄을 눌러 뺀 뒤 '저장'하세요.</p>
+    <p><b>⑤ 토요일 저녁 8시에 확정돼요</b><br>판매가 마감되는 순간 화면에 있던 조합이 이번 주 내 도전 번호가 되고, 그 뒤에는 바꿀 수 없어요.</p>
+    <p><b>⑥ 일요일에 알아서 맞춰 봐요</b><br>당첨번호가 나오면 이 휴대폰이 내 번호와 맞춰 보고 '지난 회차'와 '내 기록'에 결과를 보여 줘요.</p>
+    <p style="margin-top:18px"><b>내 번호와 기록은 어디에 저장되나요?</b></p>
+    <ul><li><b>지금 쓰는 이 휴대폰 안에만</b> 저장돼요. 다른 사람에게 보이지 않아요.</li><li>다른 사람이 번호를 섞거나 개수를 바꿔도 내 화면은 그대로예요.</li><li>휴대폰이나 인터넷 앱(크롬·삼성 인터넷 등)을 바꾸면 기록이 따라오지 않아요. 바꾸기 전에 '내 기록' 맨 아래 <b>기록 백업</b>으로 옮기세요.</li><li>아이폰은 사파리 공유 버튼 → <b>'홈 화면에 추가'</b>로 설치해서 쓰세요. 그래야 기록이 지워지지 않아요.</li></ul>
   </div>
 </dialog>
 <dialog id="help" aria-labelledby="help-t">
-  <div class="dh"><div><h3 id="help-t">앱 연결 설정이란?</h3></div><button class="btn" id="help-x" type="button">닫기</button></div>
+  <div class="dh"><div><h3 id="help-t">기록은 어디에 저장되나요?</h3></div><button class="btn" id="help-x" type="button">닫기</button></div>
   <div class="db help">
-    <p><b>토큰</b>은 이 기기가 GitHub에 '구매 저장'과 '다시 만들기'를 요청할 수 있게 해 주는 열쇠입니다. 화면 보기와 일요일 자동 갱신에는 필요 없습니다.</p>
-    <p><b>언제 넣나요?</b> 기기마다 처음 한 번만 넣으면 됩니다. 매주 할 일은 없습니다.</p>
-    <p><b>다시 넣어야 하는 경우</b></p>
-    <ul><li>휴대폰을 바꾸거나 다른 브라우저·PC에서 열 때</li><li>아이폰에서 Safari로 쓰다가 홈 화면 앱으로 바꿨을 때 (저장 공간이 따로)</li><li>방문 기록·웹사이트 데이터를 지웠을 때</li><li>GitHub에서 토큰을 삭제·재발급했을 때</li></ul>
-    <p><b>알아보는 방법</b> '토큰 미저장'이 보이거나 저장할 때 권한 오류가 나면 다시 넣으세요.</p>
-    <p><b>토큰 만들기</b> GitHub → Settings → Developer settings → Fine-grained tokens → 저장소 Lotto-Challenge만 선택 → Actions: Read and write</p>
-    <p class="muted" style="font-size:13px">토큰은 이 기기 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다. 남에게 공유하지 마세요.</p>
+    <p>고른 조합, 구매 표시, 내 기록은 <b>이 휴대폰의 이 브라우저 안에만</b> 저장됩니다. 서버에는 올라가지 않아서 다른 사람에게 보이지 않습니다.</p>
+    <p><b>기록이 따로 저장되는 경우</b></p>
+    <ul><li>다른 휴대폰·PC에서 열 때</li><li>같은 휴대폰이라도 다른 브라우저로 열 때 (예: 크롬 ↔ 삼성 인터넷)</li><li>아이폰에서 사파리와 '홈 화면에 추가'한 앱 사이 (저장 공간이 따로)</li></ul>
+    <p><b>기록이 지워질 수 있는 경우</b></p>
+    <ul><li>방문 기록·웹사이트 데이터를 지웠을 때</li><li>아이폰 사파리에서 7일 넘게 열지 않았을 때 → 아이폰은 <b>홈 화면에 추가</b>한 앱으로 쓰세요</li></ul>
+    <p><b>옮기는 방법</b> '백업 코드 복사'를 눌러 카톡 '나에게 보내기' 등에 붙여 두고, 새 기기에서 '기록 복원'에 붙여 넣으세요. 파일로 저장·불러오기도 됩니다.</p>
   </div>
 </dialog>
 <dialog id="dlg" aria-labelledby="dlg-t">
@@ -403,8 +424,8 @@ function renderLast(){
   $('#last-balls').innerHTML=L.nums.map(n=>ball(n)).join('')+'<span class="plus">+</span>'+ball(L.bonus);
   $('#last-facts').innerHTML=`<span>보너스 <b>${esc(L.bonus)}</b></span><span>합계 <b>${sum}</b></span><span>홀:짝 <b>${odd}:${6-odd}</b></span>`;
   $('#prize-tbl tbody').innerHTML=L.prizes.map(p=>`<tr class="${p.rank>3?'minor':''}"><td class="rank">${p.rank}등</td><td>${RANK[p.rank]}</td><td class="r">${p.winners.toLocaleString('ko-KR')}명</td><td class="r">${won(p.amount)}</td></tr>`).join('');
-  const C=D.challenge;
-  if(!C){$('#ch-sum').innerHTML='';$('#ch-wins').innerHTML='<div class="empty">이 회차는 도전 기록이 없습니다</div>';return}
+  const C=graded(L.drw);
+  if(!C){$('#ch-sum').innerHTML='';$('#ch-wins').innerHTML='<div class="empty">이 기기에는 이 회차 도전 기록이 없습니다</div>';return}
   const tot=C.wins.reduce((a,w)=>a+(w.prize||0),0);
   $('#ch-sum').innerHTML=`<span>도전 <b>${C.played}조합</b> (${won(C.cost)})</span><span>당첨 <b>${C.wins.length}조합</b></span><span>당첨금 <b>${won(tot)}</b></span><span class="muted">최고 ${C.best}개 일치</span>`;
   $('#ch-wins').innerHTML=C.wins.length?`<div class="rc">${C.wins.map(w=>`<div class="rl mine"><span class="lab">${String(w.no).padStart(2,'0')}번 조합</span><div class="balls">${w.nums.map(n=>ball(n,!w.hits.includes(n)&&!(w.bonus&&n===L.bonus))).join('')}</div><b class="rk">${w.rank}등<small>${w.prize!=null?won(w.prize):''}</small></b></div>`).join('')}</div>`
@@ -412,26 +433,29 @@ function renderLast(){
 }
 
 let sel=-1;
+/* 이번 주 화면에 보이는 조합 = 공용 세트에서 이 기기가 고른 것 (표시 번호는 1번부터) */
+const view=()=>{const p=S.picks[D.next.drw];return p?p.s.map(i=>D.next.combos[i]):[]};
+const groupsOf=k=>{const g=[];for(let i=0;i<k;i+=10)g.push(Math.min(10,k-i));return g};
 function renderNext(){
-  const N=D.next;
+  const N=D.next,V=view();
   $('#next-sub').textContent=`제${N.drw}회 · ${N.date.slice(5)}(토) 20:35 추첨 · 마감 20:00`;
   let rows='',i=0;
-  N.groups.forEach((g,gi)=>{
+  groupsOf(V.length).forEach((g,gi)=>{
     rows+=`<tr class="grp"><td colspan="9">${gi+1}묶음 · ${String(i+1).padStart(2,'0')}~${String(i+g).padStart(2,'0')}번</td></tr><tr class="gh"><th>조합</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>합계</th><th>홀:짝</th></tr>`;
     for(let k=0;k<g;k++,i++){
-      const c=N.combos[i],s=c.reduce((a,b)=>a+b,0),o=c.filter(n=>n%2).length;
+      const c=V[i],s=c.reduce((a,b)=>a+b,0),o=c.filter(n=>n%2).length;
       rows+=`<tr data-i="${i}"><td><button class="nob" type="button" aria-pressed="false">${String(i+1).padStart(2,'0')}</button></td>${c.map(n=>`<td class="n ${cellCls[band(n)]}">${esc(n)}</td>`).join('')}<td class="sm">${s}</td><td class="sm">${o}:${6-o}</td></tr>`;
     }
   });
-  $('#grid tbody').innerHTML=rows;
-  const ok=N.checks.filter(c=>c.ok).length;
-  $('#copy').textContent=`${N.combos.length}조합 텍스트 복사`;
+  $('#grid tbody').innerHTML=rows||`<tr><td colspan="9" style="border:0;padding:0"><div class="empty">마감 전에 이 기기에서 고른 조합이 없어, 이번 회차는 도전 기록이 없습니다.<br>다음 회차는 일요일 아침에 새로 열립니다.</div></td></tr>`;
+  $('#copy').textContent=`${V.length}조합 복사`;
+  sel=-1;
 }
 function pick(i){
   sel=(sel===i||i<0)?-1:i;
   document.querySelectorAll('#grid tr[data-i]').forEach(tr=>{const on=+tr.dataset.i===sel;tr.classList.toggle('sel',on);tr.querySelector('.nob').setAttribute('aria-pressed',on)});
   if(sel<0){if(i!==-2)$('#picked').textContent='선택 해제';return}
-  const c=D.next.combos[sel];
+  const c=view()[sel];
   $('#picked').textContent=`${String(sel+1).padStart(2,'0')}번: ${c.map(n=>String(n).padStart(2,'0')).join(' ')}`;
   document.querySelector(`#grid tr[data-i="${sel}"]`).scrollIntoView({block:'nearest'});
 }
@@ -447,7 +471,7 @@ function inPeriod(r){
 function renderRecords(){
   document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===period));
   $('#range').classList.toggle('on',period==='custom');
-  const R=D.records.filter(inPeriod).sort((a,b)=>b.drw-a.drw);
+  const R=records().filter(inPeriod);
   const cost=R.reduce((a,r)=>a+r.cost,0),wins=R.flatMap(r=>r.wins),prize=wins.reduce((a,w)=>a+(w.prize||0),0);
   const wr=R.filter(r=>r.wins.length).length;
   const k=[['참여 회차',R.length+'회'],['구매 금액',cost<1e8?won(cost):eok(cost)],['회수율',cost?(prize/cost*100).toFixed(1)+'%':'-'],['당첨 회차',wr+'회'],['당첨 개수',wins.length+'개'],['총 당첨금',prize<1e8?won(prize):eok(prize)]];
@@ -509,16 +533,22 @@ async function start(){
     const [a,b]=await Promise.all([fetch('data/latest.json'+t).then(r=>r.json()),fetch('data/draws.json'+t).then(r=>r.json())]);
     D=a;DRAWS=b;
   }catch(e){document.querySelector('main').innerHTML='<div class="empty" style="margin:24px 0">데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>';return}
-  $('#rec-note').textContent=`${D.records.length}회차 기록 · 갱신 ${D.updated}`;
+  loadS();ensurePick();
+  try{['gh-token'].concat(Object.keys(localStorage).filter(k=>k.startsWith('pending-bought-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}   /* v1 잔여 정리 */
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   const st=D.status||{};$('#banner').hidden=st.state!=='pending';$('#banner-msg').textContent=st.message||'';
-  renderConn();
   $('#ver').textContent=`Version. ${APP_VER} (${APP_DATE}) · DATA ${String(D.updated).slice(0,10)} (${D.last.drw}회차 반영)`;
-  renderTop();renderBuy();setInterval(renderBuy,60000);renderLast();renderNext();fcnt=D.next.count||D.next.combos.length;if(D.next.focus){fsel=D.next.focus.nums;const i=LEVELS.findIndex(l=>l[0]===D.next.level);flev=i<0?1:i}bought=loadBought();applyBought();renderFocus();renderRecords();renderPast();route();
+  renderTop();renderBuy();setInterval(renderBuy,60000);renderAll();renderPast();route();
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.3.0',APP_DATE='2026-12-04';
+const APP_VER='2.0.0',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
+$('#how-open').addEventListener('click',()=>{const f=$('#how-fixed');f.hidden=!(D&&D.next.fixed);
+  if(D&&D.next.fixed)f.innerHTML=`이번 <b>${D.next.drw}회</b>는 엑셀에서 정한 <b>${D.next.combos.length}개 그대로</b>여서 번호 섞기와 개수 변경이 없어요. 다음 회차부터 아래 방식으로 바뀌어요.`;
+  const g=$('#how');try{g.showModal()}catch(x){g.setAttribute('open','')}});
+$('#how-x').addEventListener('click',()=>$('#how').close());
+$('#how').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 const TM={auto:'자동 (기기 설정)',light:'라이트',dark:'다크'},TORD=['auto','light','dark'];
@@ -527,104 +557,191 @@ function renderTheme(){const t=getTheme();if(t==='auto')delete document.document
 $('#thm').addEventListener('click',()=>{const n=TORD[(TORD.indexOf(getTheme())+1)%3];try{localStorage.setItem('theme',n)}catch(e){}renderTheme();
   const tip=$('#thm-tip');tip.textContent=TM[n];tip.classList.add('on');clearTimeout(tip._t);tip._t=setTimeout(()=>tip.classList.remove('on'),1400)});
 renderTheme();
-/* 구매 조합: 기본은 전체 구매, '일부만 샀어요'로만 수정 */
-const BKEY=()=>'pending-bought-'+D.next.drw;
-let bought=null,editing=false,snap=null;
-const loadBought=()=>{try{const v=JSON.parse(localStorage.getItem(BKEY()));if(v&&v.base===D.next.updated&&Array.isArray(v.b))return new Set(v.b)}catch(e){}return new Set(D.next.bought||D.next.combos.map((_,i)=>i))};
+/* ───── 이 기기 저장소: 고른 조합·구매 표시·개수 설정 (서버로 보내지 않음) ───── */
+const SKEY='lotto-note-v2';
+let S={v:1,count:25,picks:{}};
+function loadS(){try{const v=JSON.parse(localStorage.getItem(SKEY));if(v&&typeof v==='object'&&v.picks)S={v:1,count:+v.count||25,picks:v.picks}}catch(e){}}
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S));return true}catch(e){$('#picked').textContent='⚠ 이 브라우저에 저장할 수 없습니다 (사생활 보호 모드 확인)';return false}}
 const kstNow=()=>new Date(Date.now()+9*3600e3);
 function closed(){const [y,m,d]=D.next.date.split('.').map(Number);return kstNow().getTime()>=Date.UTC(y,m-1,d,20,0)}
-/* GitHub 연결: 이 기기에만 저장되는 토큰으로 워크플로 실행 요청 */
-const REPO='DAZZ9137/Lotto-Challenge',TK='gh-token';
-const token=()=>{try{return localStorage.getItem(TK)||''}catch(e){return''}};
-async function dispatch(wf,inputs){
-  if(!token())throw new Error('먼저 아래 \'앱 연결 설정\'에서 GitHub 토큰을 저장하세요');
-  const r=await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${wf}/dispatches`,{method:'POST',headers:{'Authorization':'Bearer '+token(),'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({ref:'main',inputs})});
-  if(r.status!==204)throw new Error(r.status===401||r.status===403?'토큰 권한을 확인하세요 ('+r.status+')':'요청 실패 ('+r.status+')');
+/* 균형 셔플: 홀짝 비율은 정확히, 번호별 출현 횟수·합계 구간은 최대한 고르게 */
+const oddOf=c=>c.filter(n=>n%2).length;
+const typeCounts=N=>{const a=Math.floor(N*.5+.5),b=Math.floor((N-a+1)/2);return{3:a,4:b,2:N-a-b}};
+const rint=n=>Math.floor(Math.random()*n);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function score(idx,P,k){
+  const f=new Array(46).fill(0),bins=[0,0,0];
+  for(const i of idx){const c=P[i];let s=0;for(const n of c){f[n]++;s+=n}bins[s<130?0:s<150?1:2]++}
+  let lo=Math.floor(6*k/45),hi=Math.ceil(6*k/45);if(lo===hi&&k>=5){lo--;hi++}
+  let p=0;for(let n=1;n<=45;n++){if(f[n]>hi)p+=(f[n]-hi)*10;if(f[n]<lo)p+=(lo-f[n])*3}
+  for(const b of bins)p+=Math.abs(b-k/3)*.3;
+  return p;
 }
-function waitUpdate(msgEl,label){
-  const base=D.next.updated;let n=0;msgEl.textContent=`${label} 요청 완료 · GitHub에서 처리 중 (보통 1~3분)…`;
-  const iv=setInterval(async()=>{n++;try{const x=await fetch('data/latest.json?t='+Date.now()).then(r=>r.json());
-    if(x.next&&x.next.updated!==base){clearInterval(iv);msgEl.textContent='반영 완료 · 화면을 새로 불러옵니다';setTimeout(()=>location.reload(),800)}}catch(e){}
-    if(n>=24){clearInterval(iv);msgEl.textContent='처리가 늦어지고 있습니다. 잠시 후 새로고침해 주세요.'}},20000);
+function orderOut(idx,P){                       /* 10개 묶음마다 홀짝 유형을 섞어 배치 */
+  const by={3:[],4:[],2:[]};idx.forEach(i=>by[oddOf(P[i])].push(i));for(const t in by)shuf(by[t]);
+  const G=groupsOf(idx.length),rem={3:by[3].length,4:by[4].length,2:by[2].length},out=[];
+  G.forEach((g,gi)=>{const left=G.slice(gi).reduce((a,b)=>a+b,0),base={},sh={};
+    for(const t of [3,4,2]){sh[t]=rem[t]*g/left;base[t]=Math.floor(sh[t])}
+    let ex=g-base[3]-base[4]-base[2];[3,4,2].sort((a,b)=>(sh[b]-base[b])-(sh[a]-base[a])).slice(0,ex).forEach(t=>base[t]++);
+    for(const t of [3,4,2])rem[t]-=base[t];
+    let last=null;while(base[3]+base[4]+base[2]){let c=[3,4,2].filter(t=>base[t]&&t!==last);if(!c.length)c=[3,4,2].filter(t=>base[t]);
+      const t=c.reduce((a,b)=>base[b]>base[a]?b:a);out.push(by[t].pop());base[t]--;last=t}});
+  return out;
 }
-function renderConn(){const has=!!token();$('#conn-st').textContent=has?'✅ 연결됨':'토큰 미저장';$('#tk').value='';$('#tk').placeholder=has?'저장됨 (바꿀 때만 새로 입력)':'github_pat_…';$('#tk-del').hidden=!has}
+function balancedPick(P,k){
+  k=Math.max(1,Math.min(k,P.length));
+  const by={3:[],4:[],2:[]};P.forEach((c,i)=>(by[oddOf(c)]||(by[oddOf(c)]=[])).push(i));
+  const need=typeCounts(k);let short=0;
+  for(const t of [3,4,2]){if(need[t]>by[t].length){short+=need[t]-by[t].length;need[t]=by[t].length}}
+  for(const t of [3,4,2]){const add=Math.min(short,by[t].length-need[t]);need[t]+=add;short-=add}
+  let best=null;
+  for(let r=0;r<40;r++){
+    let cur=[];for(const t of [3,4,2])cur.push(...shuf(by[t].slice()).slice(0,need[t]));
+    let sc=score(cur,P,k);const inS=new Set(cur);
+    for(let it=0;it<500&&sc>0;it++){
+      const a=rint(k),t=oddOf(P[cur[a]]),cand=by[t][rint(by[t].length)];if(inS.has(cand))continue;
+      const tr=cur.slice();tr[a]=cand;const s2=score(tr,P,k);
+      if(s2<=sc){inS.delete(cur[a]);inS.add(cand);cur=tr;sc=s2}
+    }
+    if(!best||sc<best[0])best=[sc,cur];if(sc<1)break;
+  }
+  return orderOut(best[1],P);
+}
+function newPick(k){
+  const P=D.next.combos;
+  return{s:D.next.fixed?P.map((_,i)=>i):balancedPick(P,k),b:null,t:new Date().toISOString()};
+}
+function ensurePick(){
+  const d=D.next.drw;
+  if(!S.picks[d]&&!closed()){S.picks[d]=newPick(S.count);saveS()}
+  const p=S.picks[d];
+  if(p&&p.s.some(i=>!(i>=0&&i<D.next.combos.length))){S.picks[d]=newPick(S.count);saveS()}   /* 세트가 바뀐 경우 */
+}
+/* 채점: 공용 세트 + 당첨번호로 이 기기가 고른 조합만 */
+const RD=()=>new Map((D.rounds||[]).map(r=>[r.drw,r]));
+function graded(drw){
+  const p=S.picks[drw],r=RD().get(drw);if(!p||!r)return null;
+  const W=new Set(r.draw.nums),B=r.draw.bonus,bs=p.b?new Set(p.b):null,wins=[];let best=0,played=0;
+  p.s.forEach((pi,pos)=>{if(bs&&!bs.has(pi))return;const c=r.pool[pi];if(!c)return;played++;
+    const h=c.filter(n=>W.has(n));best=Math.max(best,h.length);
+    const rk={6:1,5:c.includes(B)?2:3,4:4,3:5}[h.length];
+    if(rk)wins.push({no:pos+1,nums:c,hits:h,bonus:rk===2,rank:rk,prize:r.draw.prizes[rk]??null})});
+  return{drw,date:r.date,played,cost:played*1000,wins,best};
+}
+const records=()=>Object.keys(S.picks).map(Number).sort((a,b)=>b-a).map(graded).filter(Boolean);
+
+function renderAll(){
+  const R=records();
+  $('#rec-note').textContent=`이 기기 기록 ${R.length}회차 · 데이터 갱신 ${D.updated}`;
+  renderLast();renderNext();applyBought();renderRecords();
+}
+
+/* 구매 표시: 기본은 전체 구매, '일부만 샀어요'로만 수정 (이 기기에 저장) */
+let editing=false,snap=null,undoPick=null;
+const curPick=()=>S.picks[D.next.drw];
+function boughtSet(){const p=curPick();return p?new Set(p.b||p.s):new Set()}
+let bought=new Set();
 function applyBought(){
-  const n=D.next.combos.length,k=bought.size;
+  const p=curPick(),V=view(),n=V.length;if(!editing)bought=boughtSet();
+  const k=p?p.s.filter(i=>bought.has(i)).length:0,lock=closed(),fx=D.next.fixed;
   $('#grid').classList.toggle('edit',editing);
-  document.querySelectorAll('#grid tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('no',!bought.has(i))});
+  document.querySelectorAll('#grid tr[data-i]').forEach(tr=>{const i=+tr.dataset.i;tr.classList.toggle('no',!bought.has(p.s[i]))});
   $('#savebar').classList.toggle('on',editing);
   $('#sb-txt').textContent=`${k}/${n}조합 구매 · ${won(k*1000)}`;
-  $('#part-open').hidden=editing;
+  ['#part-open','#copy'].forEach(x=>$(x).hidden=editing||!p);
+  $('#shuffle').hidden=$('#cnt-open').hidden=editing||!p||lock||fx;
+  $('#undo').hidden=editing||!undoPick||lock;
+  $('#cnt-lbl').textContent=`${n}개`;
   $('#picked').textContent=editing?'산 조합만 체크된 상태로 두고, 안 산 줄을 눌러 해제한 뒤 저장하세요.':'줄을 누르면 굵은 테두리로 표시됩니다. ↑↓ 키로 이동';
-  const lock=closed();
-  $('#focus-open').disabled=lock;
-  $('#buy-st').innerHTML=(lock?`<b>제${D.next.drw}회 도전 조합 확정</b> · `:`토 20:00 판매 마감 때 이 화면의 조합이 <b>도전 조합으로 자동 확정</b>됩니다 · `)+
-    (k===n?`구매 <b>${n}조합 전체</b> (${won(n*1000)})`:`<b>일부만 구매</b> ${k}/${n}조합 (${won(k*1000)}) 저장됨`);
+  if(!p){$('#buy-st').innerHTML=`<b>제${D.next.drw}회 판매 마감</b> · 이 기기 도전 기록 없음`;return}
+  $('#buy-st').innerHTML=(fx?`이번 회차는 <b>엑셀에서 확정한 ${n}개 고정</b>(번호 섞기 없음) · `:lock?'':`공용 ${D.next.combos.length}개 세트에서 <b>${n}개</b>를 골랐습니다 · `)+
+    (lock?`<b>제${D.next.drw}회 도전 조합 확정</b> · `:`토 20:00 마감 때 이 화면의 조합이 <b>이 기기의 도전 번호로 확정</b>됩니다 · `)+
+    (k===n?`구매 <b>${n}조합 전체</b> (${won(n*1000)})`:`<b>일부만 구매</b> ${k}/${n}조합 (${won(k*1000)})`);
 }
-$('#part-open').addEventListener('click',()=>{editing=true;snap=new Set(bought);sel=-1;pick(-2);applyBought()});
-$('#sb-cancel').addEventListener('click',()=>{bought=snap;editing=false;applyBought()});
-$('#sb-save').addEventListener('click',async()=>{
+$('#part-open').addEventListener('click',()=>{editing=true;bought=boughtSet();snap=new Set(bought);pick(-2);applyBought()});
+$('#sb-cancel').addEventListener('click',()=>{editing=false;applyBought()});
+$('#sb-save').addEventListener('click',()=>{
   if(!bought.size){$('#sb-txt').textContent='최소 1조합은 남겨 주세요';return}
-  const list=[...bought].sort((a,b)=>a-b),all=list.length===D.next.combos.length;
-  $('#sb-txt').textContent='저장 요청 중…';
-  try{await dispatch('purchase.yml',{bought:all?'all':list.map(i=>i+1).join(',')});
-    try{localStorage.setItem(BKEY(),JSON.stringify({base:D.next.updated,b:list}))}catch(e){}
-    editing=false;applyBought();waitUpdate($('#picked'),'구매 저장');
-  }catch(e){$('#sb-txt').textContent=e.message}
+  const p=curPick(),list=p.s.filter(i=>bought.has(i));
+  p.b=list.length===p.s.length?null:list;editing=false;
+  if(saveS())$('#picked').textContent='✅ 이 기기에 저장했습니다';applyBought();renderRecords();
 });
 $('#grid').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
-  if(editing){bought.has(i)?bought.delete(i):bought.add(i);applyBought()}else pick(i)});
+  if(editing){const pi=curPick().s[i];bought.has(pi)?bought.delete(pi):bought.add(pi);applyBought()}else pick(i)});
 document.addEventListener('keydown',e=>{
   if(!$('#p-next').classList.contains('on')||sel<0)return;
-  if(e.key==='ArrowDown'&&sel<D.next.combos.length-1){e.preventDefault();pick(sel+1)}
+  if(e.key==='ArrowDown'&&sel<view().length-1){e.preventDefault();pick(sel+1)}
   if(e.key==='ArrowUp'&&sel>0){e.preventDefault();pick(sel-1)}
 });
+function reshuffle(k){
+  if(closed()||D.next.fixed)return;
+  undoPick=curPick();S.count=k;S.picks[D.next.drw]=newPick(k);saveS();renderNext();applyBought();
+  $('#picked').textContent=`${k}개를 새로 골랐습니다 ·`;
+}
+$('#shuffle').addEventListener('click',()=>reshuffle(view().length||S.count));
+$('#undo').addEventListener('click',()=>{if(!undoPick||closed())return;S.picks[D.next.drw]=undoPick;S.count=undoPick.s.length;undoPick=null;saveS();renderNext();applyBought();$('#picked').textContent='이전 조합으로 되돌렸습니다'});
 $('#copy').addEventListener('click',async()=>{
-  const txt=D.next.combos.map((c,i)=>String(i+1).padStart(2,'0')+'. '+c.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
+  const V=view(),txt=V.map((c,i)=>String(i+1).padStart(2,'0')+'. '+c.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
   try{await navigator.clipboard.writeText(txt);$('#copy').textContent='복사됨'}catch(e){$('#copy').textContent='복사 실패: 길게 눌러 선택'}
-  setTimeout(()=>$('#copy').textContent=`${D.next.combos.length}조합 텍스트 복사`,1800);
+  setTimeout(()=>$('#copy').textContent=`${V.length}조합 복사`,1800);
 });
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.p;renderRecords()}));
 ['#from','#to'].forEach(s=>$(s).addEventListener('change',renderRecords));
-const LEVELS=[[20,5,'약하게'],[24,6,'보통'],[28,7,'강하게'],[32,8,'최대']];
-const COUNTS=[1,5,10,15,20],CMAX=50;
-let fsel=[],flev=1,fcnt=25;
+/* 조합 설정: 개수만 (1~세트 크기) */
+const COUNTS=[1,5,10,15,20];
+let fcnt=25;
+const cmax=()=>D.next.combos.length;
 function renderFocus(){
+  $('#fs-pool').textContent=cmax();
   $('#cnt').innerHTML=COUNTS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===fcnt}">${c}개</button>`).join('');
   $('#cnt-v').innerHTML=`${fcnt}개<small>${(fcnt*1000).toLocaleString('ko-KR')}원</small>`;
-  document.querySelectorAll('#step button').forEach(b=>{const d=+b.dataset.d;b.disabled=fcnt+d<1||fcnt+d>CMAX});
-  $('#npick').innerHTML=Array.from({length:45},(_,i)=>i+1).map(n=>`<button type="button" class="c${band(n)}" data-n="${n}" aria-pressed="${fsel.includes(n)}">${n}</button>`).join('');
-  $('#seg').innerHTML=LEVELS.map(([p,k,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===flev}">${t}<small>${p}% · ${Math.max(Math.ceil(fcnt*6/45)+1,Math.min(Math.round(fcnt*p/100),Math.round(fcnt*.4)))}회</small></button>`).join('');
-  const prev=fsel.filter(n=>D.last.nums.includes(n));
-  $('#fs-note').textContent=(fsel.length?`선택 ${fsel.length}/5 · 일반 번호는 ${Math.floor(fcnt*6/45)}~${Math.ceil(fcnt*6/45)}회`:'번호를 눌러 선택하세요')+(prev.length?` · ${prev.join(', ')}번은 직전 회차 번호라 집중 정도가 자동으로 낮아질 수 있습니다`:'');
-  $('#focus-lbl').textContent=`${fcnt}개 · `+(fsel.length?`집중 ${fsel.join('·')} (${LEVELS[flev][0]}%)`:'집중 번호 미지정');
+  document.querySelectorAll('#step button').forEach(b=>{const d=+b.dataset.d;b.disabled=fcnt+d<1||fcnt+d>cmax()});
 }
 $('#cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fcnt=+b.dataset.c;renderFocus()}});
-$('#step').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fcnt=Math.min(CMAX,Math.max(1,fcnt+ +b.dataset.d));renderFocus()});
-$('#focus-open').addEventListener('click',()=>{renderFocus();const g=$('#fsheet');try{g.showModal()}catch(e){g.setAttribute('open','')}});
+$('#step').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fcnt=Math.min(cmax(),Math.max(1,fcnt+ +b.dataset.d));renderFocus()});
+$('#cnt-open').addEventListener('click',()=>{fcnt=view().length||S.count;renderFocus();const g=$('#fsheet');try{g.showModal()}catch(e){g.setAttribute('open','')}});
 $('#fs-x').addEventListener('click',()=>$('#fsheet').close());
 $('#fsheet').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-$('#npick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;
-  if(fsel.includes(n))fsel=fsel.filter(x=>x!==n);else if(fsel.length<5)fsel=[...fsel,n].sort((a,b)=>a-b);renderFocus()});
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flev=+b.dataset.i;renderFocus()}});
-$('#fs-clear').addEventListener('click',()=>{fsel=[];renderFocus()});
-$('#fs-go').addEventListener('click',async()=>{
-  if(closed()){$('#fs-note').textContent='판매 마감 이후에는 다시 만들 수 없습니다';return}
-  $('#fs-note').textContent='요청 중…';
-  try{await dispatch('regenerate.yml',{count:String(fcnt),focus:fsel.join(' '),level:String(LEVELS[flev][0])});
-    $('#fsheet').close();waitUpdate($('#picked'),`${fcnt}개${fsel.length?' · 집중 '+fsel.join('·'):''} 다시 만들기`);
-  }catch(e){$('#fs-note').textContent=e.message}
-});
-$('#tk-save').addEventListener('click',async()=>{const v=$('#tk').value.trim(),m=$('#tk-msg');
-  if(!v){m.textContent='토큰을 붙여 넣은 뒤 저장을 누르세요.';return}
-  m.textContent='GitHub에 확인 중…';
-  try{const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{'Authorization':'Bearer '+v,'Accept':'application/vnd.github+json'}});
-    if(r.status===401){m.textContent='❌ 토큰이 올바르지 않습니다. 복사한 값을 다시 확인하세요.';return}
-    if(!r.ok){m.textContent=`❌ 이 저장소에 접근할 수 없습니다 (${r.status}). 토큰의 저장소 선택을 확인하세요.`;return}
-  }catch(e){m.textContent='⚠ 확인은 못 했지만 저장합니다 (네트워크).'}
-  try{localStorage.setItem(TK,v)}catch(e){m.textContent='❌ 이 브라우저에 저장할 수 없습니다 (사생활 보호 모드 확인).';return}
-  renderConn();m.textContent='✅ 저장 완료 · 이 기기에서 구매 저장·다시 만들기를 쓸 수 있습니다.'});
-$('#tk-del').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}renderConn();$('#tk-msg').textContent='이 기기에서 토큰을 지웠습니다.'});
+$('#fs-go').addEventListener('click',()=>{if(closed()){$('#fs-note').textContent='판매 마감 이후에는 바꿀 수 없습니다';return}$('#fsheet').close();reshuffle(fcnt)});
+
+/* 백업: 코드(문자열) 또는 파일. 형식 LOTTO1~개수~회차.고른번호.구매번호 (번호는 세트 내 위치 1글자) */
+const AL='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+function toCode(){
+  const e=Object.keys(S.picks).map(Number).sort((a,b)=>b-a).map(d=>{const p=S.picks[d];return d+'.'+p.s.map(i=>AL[i]).join('')+'.'+(p.b?p.b.map(i=>AL[i]).join(''):'*')});
+  return 'LOTTO1~'+S.count+'~'+e.join('~');
+}
+function fromCode(t){
+  const m=String(t).replace(/\s+/g,'').match(/LOTTO1~[0-9A-Za-z_~.*-]*/);if(!m)throw new Error('백업 코드를 찾지 못했습니다 (LOTTO1~ 로 시작)');
+  const parts=m[0].split('~'),count=+parts[1],picks={};
+  const dec=x=>[...x].map(ch=>{const i=AL.indexOf(ch);if(i<0)throw new Error('코드가 손상되었습니다');return i});
+  for(const e of parts.slice(2)){if(!e)continue;const [d,a,b]=e.split('.');
+    if(!/^\d{3,5}$/.test(d)||!a||b==null)throw new Error('코드가 손상되었습니다 ('+e.slice(0,12)+'…)');
+    picks[d]={s:dec(a),b:b==='*'?null:dec(b),t:'restored'}}
+  if(!Object.keys(picks).length)throw new Error('코드에 기록이 없습니다');
+  return{count:count>=1&&count<=50?count:25,picks};
+}
+function restore(obj){
+  const n=Object.keys(obj.picks).length;
+  if(!confirmMsg(n))return;
+  Object.assign(S.picks,obj.picks);S.count=obj.count;
+  if(saveS()){renderAll();$('#bk-msg').textContent=`✅ ${n}회차 기록을 복원했습니다 (같은 회차는 백업 내용으로 바뀜)`}
+}
+let pendingRestore=0;
+function confirmMsg(n){if(pendingRestore===n){pendingRestore=0;return true}pendingRestore=n;$('#bk-msg').textContent=`백업에 ${n}회차 기록이 있습니다. 같은 회차 기록은 백업 내용으로 바뀝니다. 계속하려면 한 번 더 누르세요.`;return false}
+$('#bk-copy').addEventListener('click',async()=>{const c=toCode();
+  try{await navigator.clipboard.writeText(c);$('#bk-msg').textContent=`✅ 백업 코드를 복사했습니다 (${Object.keys(S.picks).length}회차). 카톡 '나에게 보내기' 등에 붙여 두세요.`}
+  catch(e){$('#bk-code').value=c;$('#bk-code').select();$('#bk-msg').textContent='자동 복사가 안 돼서 아래 칸에 코드를 넣었습니다. 길게 눌러 복사하세요.'}});
+$('#bk-file').addEventListener('click',()=>{
+  const t=kstNow().toISOString().slice(0,10).replace(/-/g,''),data={app:'로또 도전 노트',v:1,saved:new Date().toISOString(),code:toCode(),count:S.count,picks:S.picks};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=`lotto-note-backup-${t}.json`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  $('#bk-msg').textContent='백업 파일을 저장했습니다 (다운로드 폴더 확인).'});
+$('#bk-restore').addEventListener('click',()=>{try{restore(fromCode($('#bk-code').value))}catch(e){pendingRestore=0;$('#bk-msg').textContent='❌ '+e.message}});
+$('#bk-code').addEventListener('input',()=>{pendingRestore=0});
+$('#bk-open').addEventListener('click',()=>$('#bk-in').click());
+$('#bk-in').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const t=await f.text();let o;try{const j=JSON.parse(t);o=j.code?fromCode(j.code):fromCode(t)}catch(x){if(x instanceof SyntaxError)o=fromCode(t);else throw x}
+    pendingRestore=Object.keys(o.picks).length;restore(o)}catch(x){$('#bk-msg').textContent='❌ '+x.message}});
 $('#past').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(b)openStores(+b.dataset.drw)});
 $('#last-store').addEventListener('click',()=>openStores(D.last.drw));
 /* 네이버지도: 휴대폰에서는 앱으로 열고, 앱이 없으면 웹으로 */
