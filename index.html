@@ -188,6 +188,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <details class="sec"><summary><b>앱 연결 설정</b> <span class="muted" id="conn-st"></span></summary>
     <p class="note" style="display:flex;align-items:center;gap:8px">구매 저장·다시 만들기를 쓰려면 이 기기에 토큰을 한 번 넣어 주세요. <button class="qm" id="help-open" type="button" aria-label="앱 연결 설정 도움말">?</button></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1;min-width:12em"><button class="btn" id="tk-save" type="button">저장</button><button class="btn" id="tk-del" type="button">삭제</button></div>
+    <p class="note" id="tk-msg" aria-live="polite" style="margin-top:6px"></p>
   </details>
 </section>
 
@@ -516,7 +517,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.9',APP_DATE='2026-12-04';
+const APP_VER='1.3.0',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
@@ -546,7 +547,7 @@ function waitUpdate(msgEl,label){
     if(x.next&&x.next.updated!==base){clearInterval(iv);msgEl.textContent='반영 완료 · 화면을 새로 불러옵니다';setTimeout(()=>location.reload(),800)}}catch(e){}
     if(n>=24){clearInterval(iv);msgEl.textContent='처리가 늦어지고 있습니다. 잠시 후 새로고침해 주세요.'}},20000);
 }
-function renderConn(){const has=!!token();$('#conn-st').textContent=has?'연결됨':'토큰 미저장';$('#tk').value='';$('#tk-del').hidden=!has}
+function renderConn(){const has=!!token();$('#conn-st').textContent=has?'✅ 연결됨':'토큰 미저장';$('#tk').value='';$('#tk').placeholder=has?'저장됨 (바꿀 때만 새로 입력)':'github_pat_…';$('#tk-del').hidden=!has}
 function applyBought(){
   const n=D.next.combos.length,k=bought.size;
   $('#grid').classList.toggle('edit',editing);
@@ -614,8 +615,16 @@ $('#fs-go').addEventListener('click',async()=>{
     $('#fsheet').close();waitUpdate($('#picked'),`${fcnt}개${fsel.length?' · 집중 '+fsel.join('·'):''} 다시 만들기`);
   }catch(e){$('#fs-note').textContent=e.message}
 });
-$('#tk-save').addEventListener('click',()=>{const v=$('#tk').value.trim();if(!v)return;try{localStorage.setItem(TK,v)}catch(e){}renderConn()});
-$('#tk-del').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}renderConn()});
+$('#tk-save').addEventListener('click',async()=>{const v=$('#tk').value.trim(),m=$('#tk-msg');
+  if(!v){m.textContent='토큰을 붙여 넣은 뒤 저장을 누르세요.';return}
+  m.textContent='GitHub에 확인 중…';
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{'Authorization':'Bearer '+v,'Accept':'application/vnd.github+json'}});
+    if(r.status===401){m.textContent='❌ 토큰이 올바르지 않습니다. 복사한 값을 다시 확인하세요.';return}
+    if(!r.ok){m.textContent=`❌ 이 저장소에 접근할 수 없습니다 (${r.status}). 토큰의 저장소 선택을 확인하세요.`;return}
+  }catch(e){m.textContent='⚠ 확인은 못 했지만 저장합니다 (네트워크).'}
+  try{localStorage.setItem(TK,v)}catch(e){m.textContent='❌ 이 브라우저에 저장할 수 없습니다 (사생활 보호 모드 확인).';return}
+  renderConn();m.textContent='✅ 저장 완료 · 이 기기에서 구매 저장·다시 만들기를 쓸 수 있습니다.'});
+$('#tk-del').addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}renderConn();$('#tk-msg').textContent='이 기기에서 토큰을 지웠습니다.'});
 $('#past').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(b)openStores(+b.dataset.drw)});
 $('#last-store').addEventListener('click',()=>openStores(D.last.drw));
 /* 네이버지도: 휴대폰에서는 앱으로 열고, 앱이 없으면 웹으로 */
