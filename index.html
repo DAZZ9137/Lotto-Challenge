@@ -511,12 +511,12 @@ async function start(){
   $('#rec-note').textContent=`${D.records.length}회차 기록 · 갱신 ${D.updated}`;
   const st=D.status||{};$('#banner').hidden=st.state!=='pending';$('#banner-msg').textContent=st.message||'';
   renderConn();
-  $('#ver').textContent=`v${APP_VER} (${APP_DATE}) · Data ${String(D.updated).slice(0,10)} (${D.last.drw}회차 반영)`;
+  $('#ver').textContent=`Version. ${APP_VER} (${APP_DATE}) · DATA ${String(D.updated).slice(0,10)} (${D.last.drw}회차 반영)`;
   renderTop();renderBuy();setInterval(renderBuy,60000);renderLast();renderNext();fcnt=D.next.count||D.next.combos.length;if(D.next.focus){fsel=D.next.focus.nums;const i=LEVELS.findIndex(l=>l[0]===D.next.level);flev=i<0?1:i}bought=loadBought();applyBought();renderFocus();renderRecords();renderPast();route();
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='1.2.7',APP_DATE='2026-12-04';
+const APP_VER='1.2.8',APP_DATE='2026-12-04';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
