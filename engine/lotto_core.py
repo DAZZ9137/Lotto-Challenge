@@ -22,6 +22,7 @@ def freq_bounds(N, focus=None):
     focus = focus or {}
     rem = 6 * N - sum(focus.values()); m = 45 - len(focus)
     lo, hi = rem // m, -(-rem // m)
+    if lo == hi and N >= 5: lo, hi = lo - 1, hi + 1      # 딱 나누어떨어지면(15·30개 등) ±1회 여유
     return {n: (focus[n], focus[n]) if n in focus else (lo, hi) for n in range(1, 46)}
 
 
@@ -146,7 +147,7 @@ def verify(combos, N, prev_nums, past_wins, favs, focus=None):
     add('번호별 출현횟수' + (' (힘줄 번호 제외)' if focus else ''), all(lo <= f[n] <= hi for n in free),
         ', '.join(f'{k}회 {v}개' for k, v in sorted(fd.items())) + f' (허용 {lo}~{hi}회, 최대 {max(f.values())}회)')
     cm = Counter(len(set(a) & set(b)) for a, b in itertools.combinations(combos, 2))
-    add('조합 간 최대 공통번호', max(cm) <= 2, f'최대 {max(cm)}개 (분포 {dict(sorted(cm.items()))})')
+    add('조합 간 최대 공통번호', max(cm, default=0) <= 2, f'최대 {max(cm, default=0)}개 (분포 {dict(sorted(cm.items()))})')
     pc = Counter(q for c in combos for q in itertools.combinations(c, 2))
     add('pair 최대 반복횟수', max(pc.values()) <= 2,
         f'최대 {max(pc.values())}회 (2회 쌍 {sum(v == 2 for v in pc.values())}개)')

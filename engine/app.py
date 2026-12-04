@@ -123,6 +123,7 @@ def cmd_regen(a):
     cur, draws = load('current.json'), load('draws.json')
     if now() >= deadline(cur['date']):
         print('판매 마감 이후에는 다시 만들 수 없습니다'); return 1
+    if not 1 <= a.count <= 50: print('조합 수는 1~50개'); return 1
     focus = [int(x) for x in (a.focus or '').replace(',', ' ').split()][:5]
     n = new_current(cur['drw'], cur['date'], draws[0][2:8], a.count, focus, a.level)
     save('current.json', n); build()

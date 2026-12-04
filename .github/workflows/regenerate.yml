@@ -2,7 +2,7 @@ name: 조합 다시 만들기
 on:
   workflow_dispatch:
     inputs:
-      count: { description: '조합 수', required: true, default: '25', type: choice, options: ['10','15','20','25','30'] }
+      count: { description: '조합 수 (1~50)', required: true, default: '25' }
       focus: { description: '집중 번호 (최대 5개, 공백 구분)', required: false, default: '' }
       level: { description: '집중 정도(%)', required: true, default: '24', type: choice, options: ['20','24','28','32'] }
 permissions:

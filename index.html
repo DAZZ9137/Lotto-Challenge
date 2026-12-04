@@ -265,12 +265,13 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .dh h3{margin:0;font-size:20px}
 .dh .btn{white-space:nowrap;flex:none}
 .db{padding:6px 18px 18px;overflow:auto}
-.st{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.st .k{grid-row:span 3;align-self:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel);white-space:nowrap}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.st .k{grid-row:span 2;align-self:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--panel);white-space:nowrap}
 .st .k.a{background:var(--bl)}.st .k.m{background:var(--yl)}
-.st .ad{font-size:14px;color:var(--sub)}
-.st .mp{grid-column:2;display:flex;gap:8px;margin-top:4px}
-.st .mp a{font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:8px;min-height:32px;display:inline-flex;align-items:center}
+.st b{grid-column:2}.st .ad{grid-column:2;font-size:14px;color:var(--sub)}
+.st .mp{grid-column:3;grid-row:1/span 2;display:flex;gap:6px}
+.st .mp a{display:grid;place-items:center;width:40px;height:44px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:10px;font-weight:700;line-height:1.1}
+.st .mp svg{width:16px;height:16px}
 </style>
 <style>
 #fsheet{width:min(440px,calc(100vw - 24px))}
@@ -291,7 +292,19 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="dh"><div><h3 id="fs-t">조합 설정</h3><div class="muted" style="font-size:14px">바꾸고 '다시 만들기'를 누르면 새 조합으로 바뀝니다</div></div><button class="btn" id="fs-x" type="button">닫기</button></div>
   <div class="db">
     <div class="muted" style="font-size:13px;margin:10px 0 6px">조합 수</div>
-    <div class="seg" id="cnt" role="group" aria-label="조합 수" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="seg" id="cnt" role="group" aria-label="조합 수 빠른 선택" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+    <div class="stepper" id="step" role="group" aria-label="조합 수 조정">
+      <button type="button" data-d="-10">−10</button><button type="button" data-d="-5">−5</button><button type="button" data-d="-1">−1</button>
+      <output id="cnt-v" aria-live="polite"></output>
+      <button type="button" data-d="1">+1</button><button type="button" data-d="5">+5</button><button type="button" data-d="10">+10</button>
+    </div>
+    <style>
+    .stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(5.5em,1.6fr) repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+    .stepper button{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;padding:0}
+    .stepper button:disabled{opacity:.35;cursor:default}
+    .stepper output{display:grid;place-items:center;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;line-height:1.15;text-align:center}
+    .stepper output small{font-weight:400;font-size:11px;opacity:.8}
+    </style>
     <div class="muted" style="font-size:13px;margin-top:16px">집중 번호 · 더 자주 넣을 번호 (최대 5개, 안 골라도 됨)</div>
     <div class="npick" id="npick"></div>
     <div class="muted" style="font-size:13px;margin-bottom:6px">집중 정도 (전체 조합 중 들어가는 비율)</div>
@@ -443,9 +456,10 @@ async function openStores(drw){
   $('#dlg-s').textContent=d?`${d[1]} · ${d.slice(2,8).join(' ')} + ${d[8]}`+(d[9]?` · 1인당 ${eok(d[10])}`:''):'';
   if(!S){$('#dlg-b').innerHTML='<div class="empty" style="margin-top:12px">이 회차 판매점 정보가 없습니다.<br>(판매점 공개는 262회부터)</div>'}
   else{
-    const L2=S.list.map(x=>Array.isArray(x)?{name:x[0],type:x[1],addr:x[2]}:x);const cnt=t=>L2.filter(s=>s.type===t).length;
+    const TO={'자동':0,'반자동':1,'수동':2},web=x=>/dhlottery|인터넷/.test(x.addr+x.name)?1:0;
+    const L2=S.list.map(x=>Array.isArray(x)?{name:x[0],type:x[1],addr:x[2]}:x).sort((a,b)=>(TO[a.type]??3)-(TO[b.type]??3)||web(a)-web(b)||a.addr.localeCompare(b.addr,'ko'));const cnt=t=>L2.filter(s=>s.type===t).length;
     $('#dlg-b').innerHTML=`<p class="note">1등 ${S.total}게임 · 자동 ${cnt('자동')} · 수동 ${cnt('수동')}${cnt('반자동')?' · 반자동 '+cnt('반자동'):''}${L2.length!==S.total?` · 판매점 목록 ${L2.length}곳만 확인됨`:''}</p>`+
-      L2.map(s=>`<div class="st"><span class="k ${s.type==='자동'?'a':s.type==='수동'?'m':''}">${esc(s.type)}</span><b>${esc(s.name)}</b><span class="ad">${esc(s.addr)}</span>${/dhlottery|인터넷/.test(s.addr+s.name)?'':`<span class="mp"><a href="https://map.naver.com/p/search/${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener">네이버지도</a><a href="https://map.kakao.com/?q=${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener">다음(카카오)지도</a></span>`}</div>`).join('');
+      L2.map(s=>`<div class="st"><span class="k ${s.type==='자동'?'a':s.type==='수동'?'m':''}">${esc(s.type)}</span><b>${esc(s.name)}</b><span class="ad">${esc(s.addr)}</span>${/dhlottery|인터넷/.test(s.addr+s.name)?'':`<span class="mp"><a href="https://map.naver.com/p/search/${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="네이버지도에서 보기" style="color:#03a94d"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>네이버</a><a href="https://map.kakao.com/?q=${encodeURIComponent(s.addr+' '+s.name)}" target="_blank" rel="noopener" aria-label="다음(카카오)지도에서 보기" style="color:#3a7bd5"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>다음</a></span>`}</div>`).join('');
   }
   const g=$('#dlg');if(!g.open){try{g.showModal()}catch(e){g.setAttribute('open','')}}
 }
@@ -528,17 +542,20 @@ $('#copy').addEventListener('click',async()=>{
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.p;renderRecords()}));
 ['#from','#to'].forEach(s=>$(s).addEventListener('change',renderRecords));
 const LEVELS=[[20,5,'약하게'],[24,6,'보통'],[28,7,'강하게'],[32,8,'최대']];
-const COUNTS=[10,15,20,25,30];
+const COUNTS=[1,5,10,15,20],CMAX=50;
 let fsel=[],flev=1,fcnt=25;
 function renderFocus(){
-  $('#cnt').innerHTML=COUNTS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===fcnt}">${c}개<small>${c/10}만원</small></button>`).join('');
+  $('#cnt').innerHTML=COUNTS.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===fcnt}">${c}개</button>`).join('');
+  $('#cnt-v').innerHTML=`${fcnt}개<small>${(fcnt*1000).toLocaleString('ko-KR')}원</small>`;
+  document.querySelectorAll('#step button').forEach(b=>{const d=+b.dataset.d;b.disabled=fcnt+d<1||fcnt+d>CMAX});
   $('#npick').innerHTML=Array.from({length:45},(_,i)=>i+1).map(n=>`<button type="button" class="c${band(n)}" data-n="${n}" aria-pressed="${fsel.includes(n)}">${n}</button>`).join('');
-  $('#seg').innerHTML=LEVELS.map(([p,k,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===flev}">${t}<small>${p}% · ${Math.round(fcnt*p/100)}회</small></button>`).join('');
+  $('#seg').innerHTML=LEVELS.map(([p,k,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===flev}">${t}<small>${p}% · ${Math.max(Math.ceil(fcnt*6/45)+1,Math.min(Math.round(fcnt*p/100),Math.round(fcnt*.4)))}회</small></button>`).join('');
   const prev=fsel.filter(n=>D.last.nums.includes(n));
   $('#fs-note').textContent=(fsel.length?`선택 ${fsel.length}/5 · 일반 번호는 ${Math.floor(fcnt*6/45)}~${Math.ceil(fcnt*6/45)}회`:'번호를 눌러 선택하세요')+(prev.length?` · ${prev.join(', ')}번은 직전 회차 번호라 집중 정도가 자동으로 낮아질 수 있습니다`:'');
   $('#focus-lbl').textContent=`${fcnt}개 · `+(fsel.length?`집중 ${fsel.join('·')} (${LEVELS[flev][0]}%)`:'집중 번호 미지정');
 }
 $('#cnt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fcnt=+b.dataset.c;renderFocus()}});
+$('#step').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fcnt=Math.min(CMAX,Math.max(1,fcnt+ +b.dataset.d));renderFocus()});
 $('#focus-open').addEventListener('click',()=>{renderFocus();const g=$('#fsheet');try{g.showModal()}catch(e){g.setAttribute('open','')}});
 $('#fs-x').addEventListener('click',()=>$('#fsheet').close());
 $('#fsheet').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
