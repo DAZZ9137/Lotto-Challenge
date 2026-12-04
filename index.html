@@ -137,7 +137,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid td.n{font-weight:700;font-size:17px}
 .y{background:var(--yl)}.b{background:var(--bl)}.rr{background:var(--rl)}.g{background:var(--gl)}.n5{background:var(--nl)}
 .nob{width:100%;height:40px;border:0;background:transparent;cursor:pointer;font-family:"Black Han Sans",sans-serif;font-size:17px}
-.grid tbody tr{transition:outline-color .15s}
+.grid tbody tr[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .grid tr.sel td{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
 .grid tr.sel td:first-child{border-left:3px solid var(--ink)}
 .grid tr.sel td:last-child{border-right:3px solid var(--ink)}
@@ -156,7 +156,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <button class="btn" id="part-open" type="button">일부만 샀어요</button>
   </div>
   <div class="status" id="buy-st"></div>
-  <p class="picked" id="picked" aria-live="polite">조합번호를 누르면 그 줄이 굵은 테두리로 표시됩니다. ↑↓ 키로 이동</p>
+  <p class="picked" id="picked" aria-live="polite">줄을 누르면 굵은 테두리로 표시됩니다. ↑↓ 키로 이동</p>
   <style>
   .status{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);margin-bottom:6px}
   .status b{color:var(--ink)}
@@ -496,7 +496,7 @@ function applyBought(){
   $('#savebar').classList.toggle('on',editing);
   $('#sb-txt').textContent=`${k}/${n}조합 구매 · ${won(k*1000)}`;
   $('#part-open').hidden=editing;
-  $('#picked').textContent=editing?'산 조합만 체크된 상태로 두고, 안 산 조합번호를 눌러 해제한 뒤 저장하세요.':'조합번호를 누르면 그 줄이 굵은 테두리로 표시됩니다. ↑↓ 키로 이동';
+  $('#picked').textContent=editing?'산 조합만 체크된 상태로 두고, 안 산 줄을 눌러 해제한 뒤 저장하세요.':'줄을 누르면 굵은 테두리로 표시됩니다. ↑↓ 키로 이동';
   const lock=closed();
   $('#focus-open').disabled=lock;
   $('#buy-st').innerHTML=(lock?`<b>제${D.next.drw}회 도전 조합 확정</b> · `:`토 20:00 판매 마감 때 이 화면의 조합이 <b>도전 조합으로 자동 확정</b>됩니다 · `)+
@@ -513,7 +513,7 @@ $('#sb-save').addEventListener('click',async()=>{
     editing=false;applyBought();waitUpdate($('#picked'),'구매 저장');
   }catch(e){$('#sb-txt').textContent=e.message}
 });
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('.nob');if(!b)return;const i=+b.closest('tr').dataset.i;
+$('#grid').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
   if(editing){bought.has(i)?bought.delete(i):bought.add(i);applyBought()}else pick(i)});
 document.addEventListener('keydown',e=>{
   if(!$('#p-next').classList.contains('on')||sel<0)return;
