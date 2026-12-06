@@ -144,7 +144,8 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid tr.gh th{background:var(--panel);font-size:12px}
 .grid col.cn{width:64px}.grid col.cs{width:56px}.grid col.co{width:58px}
 .grid td.n{font-weight:700;font-size:17px}
-.y{background:var(--yl)}.b{background:var(--bl)}.rr{background:var(--rl)}.g{background:var(--gl)}.n5{background:var(--nl)}
+:root{--yc:light-dark(#fff1c2,#7d6312);--bc:light-dark(#d7ecfb,#1e5a88);--rc:light-dark(#fddadb,#8a3036);--gc:light-dark(#e6e8eb,#52575f);--nc:light-dark(#e3f4d3,#3f6c28)}
+.y{background:var(--yc)}.b{background:var(--bc)}.rr{background:var(--rc)}.g{background:var(--gc)}.n5{background:var(--nc)}
 .nob{width:100%;height:40px;border:0;background:transparent;cursor:pointer;font-family:"Black Han Sans",sans-serif;font-size:17px}
 .grid tbody tr[data-i]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .grid tr.sel td{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
@@ -668,7 +669,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.4.3',APP_DATE='2026-12-06';
+const APP_VER='2.4.4',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
