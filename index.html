@@ -269,11 +269,76 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 </section>
 
 <section class="page past" id="p-past" aria-labelledby="h-past">
-  <h2 id="h-past">역대 1등 번호</h2>
+  <h2 id="h-past">역대 1등</h2>
+  <div class="seg2" role="group" aria-label="보기 선택"><button type="button" id="pv-list" aria-pressed="true">회차별 1등 번호</button><button type="button" id="pv-stat" aria-pressed="false">1등 번호 분석</button></div>
+  <div id="pl">
   <p class="note">오른쪽 '판매점' 버튼을 누르면 그 회차 1등 당첨 판매점을 볼 수 있습니다.</p>
   <input id="q" type="search" placeholder="회차 또는 번호 검색 (예: 1200 / 7 14)" style="width:100%;max-width:420px;margin-top:12px">
   <div class="scroll" style="margin-top:10px"><table id="past"><thead><tr><th>회차</th><th>당첨번호 + 보너스</th><th class="r">1등 판매점</th></tr></thead><tbody></tbody></table></div>
   <div class="pager"><button class="btn" id="prev" type="button">이전</button><span id="pg"></span><button class="btn" id="nextp" type="button">다음</button></div>
+  </div>
+  <div id="pa" hidden>
+    <style>
+.seg2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 10px}
+.seg2 button{min-height:44px;border:0;background:var(--bg);font-weight:700;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pa .ball,#pa .balls .ball{width:var(--s,28px);height:var(--s,28px);font-size:calc(var(--s,28px)*.46)}
+#pa .balls{gap:5px}
+#pa .per{padding:4px 0 10px;border-bottom:1px solid var(--line)}
+#pa .pch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#pa .pch::-webkit-scrollbar{display:none}
+#pa .pch button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#pa .pch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pa .cust{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;flex-wrap:wrap}
+#pa .cust input{width:6.2em;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#pa .cust[hidden]{display:none}
+#pa .psum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:14px;flex-wrap:wrap}
+#pa .psum b{font-weight:700}
+#pa .tg{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;white-space:nowrap}
+#pa .tg input{width:18px;height:18px;accent-color:var(--ink)}
+#pa .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:760px){#pa .cards{grid-template-columns:minmax(0,1fr)}}
+#pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
+#pa .card.w{grid-column:1/-1}
+#pa .card h3{font-size:19px;margin:0;line-height:1.25;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+#pa .lead{font-size:14px;margin:6px 0 10px;color:var(--sub)}
+#pa .lead b{color:var(--ink)}
+#pa .rows{display:grid;gap:5px}
+#pa .row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 6.4em;align-items:center;gap:8px;font-size:14px}
+#pa .row .lb{white-space:nowrap}
+#pa .row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pa .row .v small{color:var(--sub);font-size:12px;margin-left:4px}
+#pa .trk{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+#pa .trk i{display:block;height:100%;border-radius:7px;background:var(--ink)}
+#pa .row.hi .lb,#pa .row.hi .v{font-weight:700}
+#pa .grid45{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+@media(max-width:600px){#pa .grid45{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#pa .nc{border-radius:9px;padding:5px 2px 4px;text-align:center;display:grid;justify-items:center;gap:2px;background:color-mix(in srgb,#e8590c calc(var(--h)*9%),var(--bg))}
+#pa .nc .ball{--s:26px}
+#pa .nc>span:last-child{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#pa .nc.dark>span:last-child{font-weight:700}
+#pa .legend2{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px}
+#pa .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:420px){#pa .two{grid-template-columns:minmax(0,1fr)}}
+#pa .two h4{margin:0 0 5px;font-size:13px;color:var(--sub);font-weight:500}
+#pa .pkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pa .pkp div{background:var(--bg);border-radius:10px;padding:8px 10px}
+#pa .pkp small{display:block;font-size:12px;color:var(--sub)}
+#pa .pkp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
+#pa table{width:100%;border-collapse:collapse;font-size:14px}
+#pa th,#pa td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+#pa th{font-size:12px;color:var(--sub);font-weight:500}
+#pa td.r,#pa th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pa td .balls{--s:24px;gap:3px;flex-wrap:nowrap}
+#pa .ext{font-size:12px;color:var(--sub);margin-top:8px}
+    </style>
+    <div class="per">
+      <div class="pch" id="st-chips" role="group" aria-label="분석 기간"></div>
+      <div class="cust" id="st-cust" hidden>회차 <input id="st-f" type="number" inputmode="numeric"> ~ <input id="st-t" type="number" inputmode="numeric"> <span class="muted">입력하면 바로 반영</span></div>
+      <div class="psum"><span id="st-sum"></span><label class="tg"><input type="checkbox" id="st-bon"> 보너스 번호 포함</label></div>
+    </div>
+    <div class="cards" id="st-cards"></div>
+  </div>
 </section>
 
 <style>
@@ -599,7 +664,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.3.1',APP_DATE='2026-12-06';
+const APP_VER='2.4.0',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -790,6 +855,142 @@ $('#y-now').addEventListener('click',ySync);
 $('#y-off').addEventListener('click',()=>{try{localStorage.removeItem(YKEY);localStorage.removeItem(YLAST)}catch(e){}yKey=null;yRender();$('#y-msg').textContent='이 기기의 동기화를 껐습니다 (기록은 이 기기에 그대로 남음)'});
 $('#y-d').addEventListener('toggle',e=>{if(e.target.open)yRender()});
 let yVis=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D&&Date.now()-yVis>30000){yVis=Date.now();ySync()}});
+/* ───── 1등 번호 분석 (역대 1등 탭 · 처음 열 때 계산) ───── */
+let statInit=null;
+function statOpen(){
+  if(!statInit){statInit=initStats()}
+  statInit();
+}
+function initStats(){
+  const D=DRAWS;
+const sball=(n,s)=>`<span class="ball c${band(n)}"${s?` style="--s:${s}px"`:''}>${n}</span>`;
+const pct=(a,b)=>b?(a/b*100):0;
+const f1=x=>(Math.round(x*10)/10).toLocaleString('ko-KR');
+const won=x=>x>=1e8?f1(x/1e8)+'억':Math.round(x/1e4).toLocaleString('ko-KR')+'만';
+const LAST=D[0][0], LD=D[0][1], LY=+LD.slice(0,4);
+const byDrw=new Map(D.map(r=>[r[0],r]));
+const nums=r=>r.slice(2,8);
+const cut=(y,m,d)=>`${y}.${String(m).padStart(2,'0')}.${String(d).padStart(2,'0')}`;
+const [ly,lm,ld]=LD.split('.').map(Number);
+const P=[['전체',r=>true],['최근 10년',r=>r[1]>cut(ly-10,lm,ld)],['최근 5년',r=>r[1]>cut(ly-5,lm,ld)],['최근 1년',r=>r[1]>cut(ly-1,lm,ld)],
+  [`${LY}년`,r=>r[1].startsWith(LY+'.')],['최근 100회',r=>r[0]>LAST-100],['최근 50회',r=>r[0]>LAST-50],['직접 지정',null]];
+let pi=0;
+try{const v=localStorage.getItem('stat-period');if(v!==null&&+v>=0&&+v<P.length)pi=+v}catch(e){}
+$('#st-f').min=$('#st-t').min=1;$('#st-f').max=$('#st-t').max=LAST;$('#st-f').value=LAST-99;$('#st-t').value=LAST;
+$('#st-chips').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===pi}">${p[0]}</button>`).join('');
+
+function rowsHTML(items,total,opt={}){ // items: [label, count, hi?]
+  const mx=Math.max(1,...items.map(x=>x[1]));
+  return '<div class="rows">'+items.map(([l,c,h,col])=>`<div class="row${h?' hi':''}"><span class="lb">${l}</span><span class="trk"><i style="width:${(c/mx*100).toFixed(1)}%${col?`;background:var(${col})`:''}"></i></span><span class="v">${c.toLocaleString('ko-KR')}회<small>${f1(pct(c,total))}%</small></span></div>`).join('')+'</div>';
+}
+const card=(t,src,body,w)=>`<section class="card${w?' w':''}"><h3>${t}</h3>${body}</section>`;
+
+function render(){
+  if(!D)return;
+  const pf=P[pi][1];
+  let R;
+  if(pf)R=D.filter(pf);else{let a=+$('#st-f').value||1,b=+$('#st-t').value||LAST;if(a>b)[a,b]=[b,a];a=Math.max(1,a);b=Math.min(LAST,b);R=D.filter(r=>r[0]>=a&&r[0]<=b)}
+  $('#st-cust').hidden=!!pf;
+  const N=R.length,bon=$('#st-bon').checked;
+  if(!N){$('#st-sum').textContent='해당 기간에 추첨이 없습니다';$('#st-cards').innerHTML='';return}
+  const o=R[R.length-1],l=R[0];
+  $('#st-sum').innerHTML=`<span><b>${N.toLocaleString('ko-KR')}회 추첨</b> · ${o[0]}~${l[0]}회 <span class="muted">(${o[1]} ~ ${l[1]})</span></span>`;
+  const out=[];
+
+  /* 1. 번호별 출현 */
+  const cnt=Array(46).fill(0);
+  for(const r of R){for(const n of nums(r))cnt[n]++;if(bon)cnt[r[8]]++}
+  const per=bon?7:6, avg=N*per/45, mx=Math.max(...cnt.slice(1)), mn=Math.min(...cnt.slice(1));
+  const order=[...Array(45)].map((_,i)=>i+1).sort((a,b)=>cnt[b]-cnt[a]||a-b);
+  const grid='<div class="grid45">'+[...Array(45)].map((_,i)=>{const n=i+1,h=mx===mn?.5:(cnt[n]-mn)/(mx-mn);return`<div class="nc${h>.62?' dark':''}" style="--h:${(h*4).toFixed(2)}">${sball(n)}<span>${cnt[n]}</span></div>`}).join('')+'</div>';
+  out.push(card('번호별 출현','엑셀 [4] · 동행복권 번호별 통계',
+    `<p class="lead">번호당 평균 <b>${f1(avg)}회</b> · 주황이 진할수록 많이 나옴${bon?' · 보너스 포함':''}</p>${grid}
+     <div class="legend2"><span>적게 ${mn}회</span><span>많이 ${mx}회</span></div>
+     <div class="two"><div><h4>가장 많이 나온 6개</h4><div class="balls">${order.slice(0,6).map(n=>sball(n,30)).join('')}</div></div>
+     <div><h4>가장 적게 나온 6개</h4><div class="balls">${order.slice(-6).reverse().map(n=>sball(n,30)).join('')}</div></div></div>`,true));
+
+  /* 2. 구간별 */
+  const bc=[0,0,0,0,0,0];for(let n=1;n<=45;n++)bc[band(n)]+=cnt[n];
+  const tot=bc.reduce((a,b)=>a+b,0);const BL=['','1~10','11~20','21~30','31~40','41~45'],BC=['','--y','--b','--r','--g','--n'],BS=[0,10,10,10,10,5];
+  out.push(card('구간별 출현','동행복권 구간별 · 색상 통계',
+    `<p class="lead">41~45는 번호가 5개뿐이라 적게 나오는 게 정상입니다. 아래에 번호 1개당 평균을 함께 적었습니다.</p>`+
+    rowsHTML([1,2,3,4,5].map(b=>[BL[b],bc[b],0,BC[b]]),tot).replace(/<\/small><\/span><\/div>/g,'</small></span></div>')+
+    `<p class="ext">번호 1개당: ${[1,2,3,4,5].map(b=>`${BL[b]} ${f1(bc[b]/BS[b])}회`).join(' · ')}</p>`));
+
+  /* 3. 합계 */
+  const sums=R.map(r=>nums(r).reduce((a,b)=>a+b,0));
+  const sa=sums.reduce((a,b)=>a+b,0)/N, ss=[...sums].sort((a,b)=>a-b), med=ss[Math.floor(N/2)];
+  const SB=[[0,90,'90 이하'],...[...Array(11)].map((_,i)=>[91+i*10,100+i*10,`${91+i*10}~${100+i*10}`]),[201,999,'201 이상']];
+  const sc=SB.map(([a,b,l])=>[l,sums.filter(s=>s>=a&&s<=b).length]);const smx=Math.max(...sc.map(x=>x[1]));
+  let yb='';const yrs={};R.forEach((r,i)=>{const y=r[1].slice(0,4);(yrs[y]=yrs[y]||[]).push(sums[i])});
+  const yk=Object.keys(yrs).sort();
+  if(yk.length>=2){const ya=yk.map(y=>[y,yrs[y].reduce((a,b)=>a+b,0)/yrs[y].length]),lo=Math.min(...ya.map(x=>x[1]))-5,hi=Math.max(...ya.map(x=>x[1]));
+    yb=`<h4 style="margin:12px 0 5px;font-size:13px;color:var(--sub);font-weight:500">연도별 평균 합계 (엑셀 그래프)</h4><div class="rows">${ya.reverse().map(([y,v])=>`<div class="row"><span class="lb">${y}</span><span class="trk"><i style="width:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><span class="v">${f1(v)}</span></div>`).join('')}</div>`}
+  out.push(card('번호 합계','엑셀 [1] · 동행복권 번호합',
+    `<p class="lead">평균 <b>${f1(sa)}</b> · 가운데값 <b>${med}</b> · 최소 ${ss[0]} · 최대 ${ss[N-1]} · 생성 기준 110~170 안: <b>${f1(pct(sums.filter(s=>s>=110&&s<=170).length,N))}%</b></p>`+
+    rowsHTML(sc.map(([l,c])=>[l,c,c===smx]),N)+yb));
+
+  /* 4. 홀짝 */
+  const oe=Array(7).fill(0);for(const r of R)oe[nums(r).filter(n=>n%2).length]++;
+  out.push(card('홀짝 비율','엑셀 [3] · 동행복권 홀짝통계',
+    `<p class="lead">홀:짝 3:3 <b>${f1(pct(oe[3],N))}%</b> · 4:2 <b>${f1(pct(oe[4],N))}%</b> · 2:4 <b>${f1(pct(oe[2],N))}%</b> (생성 기준 50·25·25%)</p>`+
+    rowsHTML([6,5,4,3,2,1,0].map(k=>[`${k}:${6-k}`,oe[k],[2,3,4].includes(k)]),N)));
+
+  /* 5. 직전 회차 재출현 */
+  const rp=Array(7).fill(0);let rn=0;
+  for(const r of R){const p=byDrw.get(r[0]-1);if(!p)continue;rn++;const s=new Set(nums(p));rp[nums(r).filter(n=>s.has(n)).length]++}
+  out.push(card('직전 회차 번호 재출현','엑셀 [2]',
+    `<p class="lead">바로 전 회차 당첨번호(보너스 제외)가 몇 개 다시 나왔는지 · 1개 이하 <b>${f1(pct(rp[0]+rp[1],rn))}%</b> (생성 기준: 조합당 1개 이하)</p>`+
+    rowsHTML([0,1,2,3,4].map(k=>[`${k}개`,rp[k],k<=1]),rn)));
+
+  /* 6. 연속번호 */
+  const cs=[0,0,0,0];for(const r of R){const a=nums(r);let k=0;for(let i=1;i<6;i++)if(a[i]-a[i-1]===1)k++;cs[Math.min(k,3)]++}
+  out.push(card('연속번호','동행복권 연속번호 출현',
+    `<p class="lead">예: 22·23처럼 붙은 번호 쌍 · 연속번호가 1쌍 이상 나온 회차 <b>${f1(pct(N-cs[0],N))}%</b></p>`+
+    rowsHTML([['없음',cs[0]],['1쌍',cs[1]],['2쌍',cs[2]],['3쌍 이상',cs[3]]],N)));
+
+  /* 7. 자리별 */
+  const pos=[...Array(6)].map((_,j)=>{const c={};let s=0;for(const r of R){const n=r[2+j];c[n]=(c[n]||0)+1;s+=n}
+    const top=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3);const v=R.map(r=>r[2+j]).sort((a,b)=>a-b);
+    return{avg:s/N,top,lo:v[Math.floor(N*.1)],hi:v[Math.floor(N*.9)]}});
+  out.push(card('자리별 번호','엑셀 연도 시트 (번호1~번호6)',
+    `<p class="lead">작은 수부터 정렬했을 때 각 자리에 주로 오는 번호 · 범위는 80%가 들어간 구간</p>
+     <table><thead><tr><th>자리</th><th>많이 나온 번호</th><th class="r">평균</th><th class="r">주 범위</th></tr></thead><tbody>${pos.map((p,j)=>
+     `<tr><td>${j+1}번째</td><td><div class="balls">${p.top.map(([n,c])=>sball(+n,24)).join('')}</div></td><td class="r">${f1(p.avg)}</td><td class="r">${p.lo}~${p.hi}</td></tr>`).join('')}</tbody></table>`));
+
+  /* 8. 동반 출현 */
+  const pr=new Map();for(const r of R){const a=nums(r);for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const k=a[i]*100+a[j];const e=pr.get(k);if(e){e[0]++}else pr.set(k,[1,r[0]])}}
+  const tp=[...pr.entries()].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]).slice(0,8);
+  out.push(card('함께 자주 나온 번호','동행복권 동반 출현',
+    `<p class="lead">같은 회차에 함께 나온 두 번호 상위 8쌍</p><table><thead><tr><th>번호 쌍</th><th class="r">횟수</th><th class="r">최근</th></tr></thead><tbody>${tp.map(([k,[c,last]])=>
+    `<tr><td><div class="balls">${sball(Math.floor(k/100),26)}${sball(k%100,26)}</div></td><td class="r">${c}회</td><td class="r">${last}회</td></tr>`).join('')}</tbody></table>`));
+
+  /* 9. 미출현 · 오래 안 나온 */
+  const no=[];for(let n=1;n<=45;n++)if(!cnt[n])no.push(n);
+  const gap=[...Array(45)].map((_,i)=>{const n=i+1;const r=D.find(r=>nums(r).includes(n)||(bon&&r[8]===n));return[n,r?LAST-r[0]:LAST]}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  out.push(card('안 나온 번호','동행복권 기간별 미출현',
+    `<p class="lead">선택 기간에 한 번도 안 나온 번호</p><div class="balls">${no.length?no.map(n=>sball(n,30)).join(''):'<span class="muted" style="font-size:14px">없음 (모든 번호가 1번 이상 출현)</span>'}</div>
+     <h4 style="margin:14px 0 5px;font-size:13px;color:var(--sub);font-weight:500">최신 ${LAST}회 기준 오래 안 나온 번호</h4>
+     <table><tbody>${gap.map(([n,g])=>`<tr><td>${sball(n,26)}</td><td class="r">${g?`${g}회째 안 나옴`:'이번 회차 출현'}</td></tr>`).join('')}</tbody></table>`));
+
+  /* 10. 1등 당첨금 */
+  const pz=R.filter(r=>r[9]>0&&r[10]>0);
+  if(pz.length){const am=pz.map(r=>r[10]),wn=pz.map(r=>r[9]);const mxr=pz.reduce((a,b)=>b[10]>a[10]?b:a),mnr=pz.reduce((a,b)=>b[10]<a[10]?b:a);
+    out.push(card('1등 당첨금','동행복권 통계',
+      `<div class="pkp"><div><small>1인당 평균</small><b>${won(am.reduce((a,b)=>a+b,0)/am.length)}원</b></div><div><small>최고 (${mxr[0]}회)</small><b>${won(mxr[10])}원</b></div><div><small>최저 (${mnr[0]}회)</small><b>${won(mnr[10])}원</b></div></div>
+       <p class="ext">회차당 1등 평균 ${f1(wn.reduce((a,b)=>a+b,0)/wn.length)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`))}
+
+  $('#st-cards').innerHTML=out.join('');
+}
+$('#st-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.i;document.querySelectorAll('#st-chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('stat-period',pi)}catch(e){}render()});
+['#st-f','#st-t'].forEach(s=>$(s).addEventListener('input',render));
+$('#st-bon').addEventListener('change',render);
+
+  return render;
+}
+function pastView(stat){$('#pv-list').setAttribute('aria-pressed',!stat);$('#pv-stat').setAttribute('aria-pressed',stat);$('#pl').hidden=stat;$('#pa').hidden=!stat;if(stat)statOpen()}
+$('#pv-list').addEventListener('click',()=>pastView(false));
+$('#pv-stat').addEventListener('click',()=>pastView(true));
 $('#how-open').addEventListener('click',()=>{const f=$('#how-fixed');f.hidden=!(D&&D.next.fixed);
   if(D&&D.next.fixed)f.innerHTML=`이번 <b>${D.next.drw}회</b>는 엑셀에서 정한 <b>${D.next.combos.length}개 그대로</b>여서 번호 섞기와 개수 변경이 없어요. 다음 회차부터 아래 방식으로 바뀌어요.`;
   const g=$('#how');try{g.showModal()}catch(x){g.setAttribute('open','')}});
