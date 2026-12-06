@@ -308,7 +308,8 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .pat-tail{stroke:#1f9d55;stroke-width:5;stroke-linecap:round;opacity:.45}
 .pat.bad,.bad .pat{border-color:#d33}.bad .pat-pt,.bad .pat-line{fill:#d33;stroke:#d33}
 .pat-msg{font-size:13px;margin:4px 0 6px;text-align:center}.pat-msg.ok{color:#1f9d55}
-#brand{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
+#brand,header.top{touch-action:manipulation}
+#brand{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:default}
 .qm{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer;padding:0}
 .help p{margin:10px 0;font-size:15px}.help ul{margin:4px 0 10px;padding-left:20px;font-size:15px}.help li{margin:3px 0}
 .ver{padding:8px 16px 32px;text-align:center;font-size:clamp(10px,3vw,12px);color:var(--sub);white-space:nowrap;letter-spacing:-.01em}
@@ -585,7 +586,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.2.0',APP_DATE='2026-12-06';
+const APP_VER='2.2.1',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
