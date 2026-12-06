@@ -300,6 +300,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 @media(max-width:760px){#pa .cards{grid-template-columns:minmax(0,1fr)}}
 #pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
 #pa .card.w{grid-column:1/-1}
+#pa .nc em{font-style:normal;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1.1}
+@media(min-width:1200px){#pa{width:min(1440px,calc(100vw - 48px));margin-left:calc(50% - min(1440px,calc(100vw - 48px))/2)}#pa .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1700px){#pa .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #pa .card h3{font-size:19px;margin:0;line-height:1.25;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 #pa .lead{font-size:14px;margin:6px 0 10px;color:var(--sub)}
 #pa .lead b{color:var(--ink)}
@@ -311,12 +314,12 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 #pa .trk{height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
 #pa .trk i{display:block;height:100%;border-radius:7px;background:var(--ink)}
 #pa .row.hi .lb,#pa .row.hi .v{font-weight:700}
-#pa .grid45{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+#pa .grid45{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 @media(max-width:600px){#pa .grid45{grid-template-columns:repeat(5,minmax(0,1fr))}}
 #pa .nc{border-radius:9px;padding:5px 2px 4px;text-align:center;display:grid;justify-items:center;gap:2px;background:color-mix(in srgb,#e8590c calc(var(--h)*9%),var(--bg))}
 #pa .nc .ball{--s:26px}
-#pa .nc>span:last-child{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
-#pa .nc.dark>span:last-child{font-weight:700}
+#pa .nc>span:nth-child(2){font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#pa .nc.dark>span:nth-child(2){font-weight:700}
 #pa .legend2{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px}
 #pa .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 @media(max-width:420px){#pa .two{grid-template-columns:minmax(0,1fr)}}
@@ -664,7 +667,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.4.1',APP_DATE='2026-12-06';
+const APP_VER='2.4.2',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -895,16 +898,16 @@ function render(){
   if(!N){$('#st-sum').textContent='해당 기간에 추첨이 없습니다';$('#st-cards').innerHTML='';return}
   const o=R[R.length-1],l=R[0];
   $('#st-sum').innerHTML=`<span><b>${N.toLocaleString('ko-KR')}회 추첨</b> · ${o[0]}~${l[0]}회 <span class="muted">(${o[1]} ~ ${l[1]})</span></span>`;
-  const out=[];
+  const O={};
 
   /* 1. 번호별 출현 */
   const cnt=Array(46).fill(0);
   for(const r of R){for(const n of nums(r))cnt[n]++;if(bon)cnt[r[8]]++}
   const per=bon?7:6, avg=N*per/45, mx=Math.max(...cnt.slice(1)), mn=Math.min(...cnt.slice(1));
   const order=[...Array(45)].map((_,i)=>i+1).sort((a,b)=>cnt[b]-cnt[a]||a-b);
-  const grid='<div class="grid45">'+[...Array(45)].map((_,i)=>{const n=i+1,h=mx===mn?.5:(cnt[n]-mn)/(mx-mn);return`<div class="nc${h>.62?' dark':''}" style="--h:${(h*4).toFixed(2)}">${sball(n)}<span>${cnt[n]}</span></div>`}).join('')+'</div>';
-  out.push(card('번호별 출현','엑셀 [4] · 동행복권 번호별 통계',
-    `<p class="lead">번호당 평균 <b>${f1(avg)}회</b> · 주황이 진할수록 많이 나옴${bon?' · 보너스 포함':''}</p>${grid}
+  const grid='<div class="grid45">'+[...Array(45)].map((_,i)=>{const n=i+1,h=mx===mn?.5:(cnt[n]-mn)/(mx-mn);return`<div class="nc${h>.62?' dark':''}" style="--h:${(h*4).toFixed(2)}">${sball(n)}<span>${cnt[n]}회</span><em>${f1(pct(cnt[n],N))}%</em></div>`}).join('')+'</div>';
+  O['번호별 출현']=(card('번호별 출현 빈도','엑셀 [4] · 동행복권 번호별 통계',
+    `<p class="lead">번호당 평균 <b>${f1(avg)}회 (${f1(pct(avg,N))}%)</b> · 비율 = 출현 회차 ÷ 추첨 회차 · 주황이 진할수록 많이 나옴${bon?' · 보너스 포함':''}</p>${grid}
      <div class="legend2"><span>적게 ${mn}회</span><span>많이 ${mx}회</span></div>
      <div class="two"><div><h4>가장 많이 나온 6개</h4><div class="balls">${order.slice(0,6).map(n=>sball(n,30)).join('')}</div></div>
      <div><h4>가장 적게 나온 6개</h4><div class="balls">${order.slice(-6).reverse().map(n=>sball(n,30)).join('')}</div></div></div>`,true));
@@ -912,7 +915,7 @@ function render(){
   /* 2. 구간별 */
   const bc=[0,0,0,0,0,0];for(let n=1;n<=45;n++)bc[band(n)]+=cnt[n];
   const tot=bc.reduce((a,b)=>a+b,0);const BL=['','1~10','11~20','21~30','31~40','41~45'],BC=['','--y','--b','--r','--g','--n'],BS=[0,10,10,10,10,5];
-  out.push(card('구간별 출현','동행복권 구간별 · 색상 통계',
+  O['구간별 출현']=(card('구간별 출현','동행복권 구간별 · 색상 통계',
     `<p class="lead">41~45는 번호가 5개뿐이라 적게 나오는 게 정상입니다. 아래에 번호 1개당 평균을 함께 적었습니다.</p>`+
     rowsHTML([1,2,3,4,5].map(b=>[BL[b],bc[b],0,BC[b]]),tot).replace(/<\/small><\/span><\/div>/g,'</small></span></div>')+
     `<p class="ext">번호 1개당: ${[1,2,3,4,5].map(b=>`${BL[b]} ${f1(bc[b]/BS[b])}회`).join(' · ')}</p>`));
@@ -926,27 +929,27 @@ function render(){
   const yk=Object.keys(yrs).sort();
   if(yk.length>=2){const ya=yk.map(y=>[y,yrs[y].reduce((a,b)=>a+b,0)/yrs[y].length]),lo=Math.min(...ya.map(x=>x[1]))-5,hi=Math.max(...ya.map(x=>x[1]));
     yb=`<p class="lead">해마다 1등 번호 6개 합계의 평균 · 전체 평균 <b>${f1(sa)}</b></p><div class="rows">${ya.reverse().map(([y,v])=>`<div class="row"><span class="lb">${y}</span><span class="trk"><i style="width:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><span class="v">${f1(v)}</span></div>`).join('')}</div>`}
-  out.push(card('번호 합계','엑셀 [1] · 동행복권 번호합',
+  O['번호 합계']=(card('번호 합계','엑셀 [1] · 동행복권 번호합',
     `<p class="lead">평균 <b>${f1(sa)}</b> · 가운데값 <b>${med}</b> · 최소 ${ss[0]} · 최대 ${ss[N-1]} · 생성 기준 110~170 안: <b>${f1(pct(sums.filter(s=>s>=110&&s<=170).length,N))}%</b></p>`+
     rowsHTML(sc.map(([l,c])=>[l,c,c===smx]),N)));
-  if(yb)out.push(card('연도별 평균 합계','',yb));
+  if(yb)O['연도별 평균 합계']=(card('연도별 평균 합계','',yb,true));
 
   /* 4. 홀짝 */
   const oe=Array(7).fill(0);for(const r of R)oe[nums(r).filter(n=>n%2).length]++;
-  out.push(card('홀짝 비율','엑셀 [3] · 동행복권 홀짝통계',
+  O['홀짝 비율']=(card('홀짝 비율','엑셀 [3] · 동행복권 홀짝통계',
     `<p class="lead">홀:짝 3:3 <b>${f1(pct(oe[3],N))}%</b> · 4:2 <b>${f1(pct(oe[4],N))}%</b> · 2:4 <b>${f1(pct(oe[2],N))}%</b> (생성 기준 50·25·25%)</p>`+
     rowsHTML([6,5,4,3,2,1,0].map(k=>[`${k}:${6-k}`,oe[k],[2,3,4].includes(k)]),N)));
 
   /* 5. 직전 회차 재출현 */
   const rp=Array(7).fill(0);let rn=0;
   for(const r of R){const p=byDrw.get(r[0]-1);if(!p)continue;rn++;const s=new Set(nums(p));rp[nums(r).filter(n=>s.has(n)).length]++}
-  out.push(card('직전 회차 번호 재출현','엑셀 [2]',
+  O['직전 회차 번호 재출현']=(card('직전 회차 번호 재출현','엑셀 [2]',
     `<p class="lead">바로 전 회차 당첨번호(보너스 제외)가 몇 개 다시 나왔는지 · 1개 이하 <b>${f1(pct(rp[0]+rp[1],rn))}%</b> (생성 기준: 조합당 1개 이하)</p>`+
     rowsHTML([0,1,2,3,4].map(k=>[`${k}개`,rp[k],k<=1]),rn)));
 
   /* 6. 연속번호 */
   const cs=[0,0,0,0];for(const r of R){const a=nums(r);let k=0;for(let i=1;i<6;i++)if(a[i]-a[i-1]===1)k++;cs[Math.min(k,3)]++}
-  out.push(card('연속번호','동행복권 연속번호 출현',
+  O['연속번호']=(card('연속번호','동행복권 연속번호 출현',
     `<p class="lead">예: 22·23처럼 붙은 번호 쌍 · 연속번호가 1쌍 이상 나온 회차 <b>${f1(pct(N-cs[0],N))}%</b></p>`+
     rowsHTML([['없음',cs[0]],['1쌍',cs[1]],['2쌍',cs[2]],['3쌍 이상',cs[3]]],N)));
 
@@ -954,7 +957,7 @@ function render(){
   const pos=[...Array(6)].map((_,j)=>{const c={};let s=0;for(const r of R){const n=r[2+j];c[n]=(c[n]||0)+1;s+=n}
     const top=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,3);const v=R.map(r=>r[2+j]).sort((a,b)=>a-b);
     return{avg:s/N,top,lo:v[Math.floor(N*.1)],hi:v[Math.floor(N*.9)]}});
-  out.push(card('자리별 번호','엑셀 연도 시트 (번호1~번호6)',
+  O['자리별 번호']=(card('자리별 번호','엑셀 연도 시트 (번호1~번호6)',
     `<p class="lead">작은 수부터 정렬했을 때 각 자리에 주로 오는 번호 · 범위는 80%가 들어간 구간</p>
      <table><thead><tr><th>자리</th><th>많이 나온 번호</th><th class="r">평균</th><th class="r">주 범위</th></tr></thead><tbody>${pos.map((p,j)=>
      `<tr><td>${j+1}번째</td><td><div class="balls">${p.top.map(([n,c])=>sball(+n,24)).join('')}</div></td><td class="r">${f1(p.avg)}</td><td class="r">${p.lo}~${p.hi}</td></tr>`).join('')}</tbody></table>`));
@@ -962,14 +965,14 @@ function render(){
   /* 8. 동반 출현 */
   const pr=new Map();for(const r of R){const a=nums(r);for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const k=a[i]*100+a[j];const e=pr.get(k);if(e){e[0]++}else pr.set(k,[1,r[0]])}}
   const tp=[...pr.entries()].sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]).slice(0,8);
-  out.push(card('함께 자주 나온 번호','동행복권 동반 출현',
+  O['함께 자주 나온 번호']=(card('함께 자주 나온 번호','동행복권 동반 출현',
     `<p class="lead">같은 회차에 함께 나온 두 번호 상위 8쌍</p><table><thead><tr><th>번호 쌍</th><th class="r">횟수</th><th class="r">최근</th></tr></thead><tbody>${tp.map(([k,[c,last]])=>
     `<tr><td><div class="balls">${sball(Math.floor(k/100),26)}${sball(k%100,26)}</div></td><td class="r">${c}회</td><td class="r">${last}회</td></tr>`).join('')}</tbody></table>`));
 
   /* 9. 미출현 · 오래 안 나온 */
   const no=[];for(let n=1;n<=45;n++)if(!cnt[n])no.push(n);
   const gap=[...Array(45)].map((_,i)=>{const n=i+1;const r=D.find(r=>nums(r).includes(n)||(bon&&r[8]===n));return[n,r?LAST-r[0]:LAST]}).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  out.push(card('안 나온 번호','동행복권 기간별 미출현',
+  O['안 나온 번호']=(card('안 나온 번호','동행복권 기간별 미출현',
     `<p class="lead">선택 기간에 한 번도 안 나온 번호</p><div class="balls">${no.length?no.map(n=>sball(n,30)).join(''):'<span class="muted" style="font-size:14px">없음 (모든 번호가 1번 이상 출현)</span>'}</div>
      <h4 style="margin:14px 0 5px;font-size:13px;color:var(--sub);font-weight:500">최신 ${LAST}회 기준 오래 안 나온 번호</h4>
      <table><tbody>${gap.map(([n,g])=>`<tr><td>${sball(n,26)}</td><td class="r">${g?`${g}회째 안 나옴`:'이번 회차 출현'}</td></tr>`).join('')}</tbody></table>`));
@@ -977,11 +980,11 @@ function render(){
   /* 10. 1등 당첨금 */
   const pz=R.filter(r=>r[9]>0&&r[10]>0);
   if(pz.length){const am=pz.map(r=>r[10]),wn=pz.map(r=>r[9]);const mxr=pz.reduce((a,b)=>b[10]>a[10]?b:a),mnr=pz.reduce((a,b)=>b[10]<a[10]?b:a);
-    out.push(card('1등 당첨금','동행복권 통계',
+    O['1등 당첨금']=(card('1등 당첨금','동행복권 통계',
       `<div class="pkp"><div><small>1인당 평균</small><b>${won(am.reduce((a,b)=>a+b,0)/am.length)}원</b></div><div><small>최고 (${mxr[0]}회)</small><b>${won(mxr[10])}원</b></div><div><small>최저 (${mnr[0]}회)</small><b>${won(mnr[10])}원</b></div></div>
-       <p class="ext">회차당 1등 평균 ${f1(wn.reduce((a,b)=>a+b,0)/wn.length)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`))}
+       <p class="ext">회차당 1등 평균 ${f1(wn.reduce((a,b)=>a+b,0)/wn.length)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`,true))}
 
-  $('#st-cards').innerHTML=out.join('');
+  $('#st-cards').innerHTML=['1등 당첨금','번호별 출현','구간별 출현','홀짝 비율','연속번호','직전 회차 번호 재출현','자리별 번호','함께 자주 나온 번호','안 나온 번호','번호 합계','연도별 평균 합계'].map(k=>O[k]||'').join('');
 }
 $('#st-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.i;document.querySelectorAll('#st-chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));try{localStorage.setItem('stat-period',pi)}catch(e){}render()});
 ['#st-f','#st-t'].forEach(s=>$(s).addEventListener('input',render));
