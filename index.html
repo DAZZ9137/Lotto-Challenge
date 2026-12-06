@@ -294,6 +294,20 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .dh>div>:not(h3){grid-column:1/-1;grid-row:2}
 .dh h3{margin:0;font-size:clamp(17px,5.2vw,20px);white-space:nowrap}
 .dh .btn{white-space:nowrap;flex:none}
+.ysg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 8px}
+.ysg button{min-height:36px;padding:0 18px;border:0;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.ysg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#y-host input{width:100%;margin:4px 0}
+.pat-host{display:grid;justify-items:center}
+.pat{width:min(240px,70vw);aspect-ratio:1;background:var(--bg);border:1px solid var(--line);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pat-svg{width:100%;height:100%;touch-action:none;display:block}
+.pat-pt{fill:var(--mute,#8a8f98);opacity:.55;transition:.12s}
+.pat-dot.on .pat-pt{fill:#1f9d55;opacity:1;r:11}
+.pat-hit{fill:transparent}
+.pat-line{fill:none;stroke:#1f9d55;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.pat-tail{stroke:#1f9d55;stroke-width:5;stroke-linecap:round;opacity:.45}
+.pat.bad,.bad .pat{border-color:#d33}.bad .pat-pt,.bad .pat-line{fill:#d33;stroke:#d33}
+.pat-msg{font-size:13px;margin:4px 0 6px;text-align:center}.pat-msg.ok{color:#1f9d55}
 #brand{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 .qm{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:13px;line-height:1;cursor:pointer;padding:0}
 .help p{margin:10px 0;font-size:15px}.help ul{margin:4px 0 10px;padding-left:20px;font-size:15px}.help li{margin:3px 0}
@@ -345,7 +359,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   </div>
 </dialog>
 <dialog id="adm" aria-labelledby="adm-t">
-  <div class="dh"><div><h3 id="adm-t">관리 · 결과 반영 실행</h3><div class="muted" style="font-size:13px">GitHub '주간 결과 반영'을 바로 실행합니다</div></div><button class="btn" id="adm-x" type="button">닫기</button></div>
+  <div class="dh"><div><h3 id="adm-t">관리</h3><div class="muted" style="font-size:13px">결과 반영 실행 · 기기 동기화 (토큰 저장 기기 전용)</div></div><button class="btn" id="adm-x" type="button">닫기</button></div>
   <div class="db">
     <p class="status" id="adm-st">토큰 확인 중…</p>
     <div class="tools" style="margin:8px 0"><button class="btn pri" id="adm-run" type="button">결과 반영 실행 (자동 조회)</button></div>
@@ -353,8 +367,19 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
     <input id="adm-man" inputmode="numeric" autocomplete="off" style="width:100%" placeholder="1254 2026.12.12 1 2 3 4 5 6 7">
     <div class="tools" style="margin:6px 0"><button class="btn" id="adm-man-run" type="button">직접 입력으로 실행</button></div>
     <p class="note" id="adm-msg" aria-live="polite"></p>
+    <details id="y-d" style="margin-top:14px"><summary style="font-size:15px"><b>기기 동기화</b> <span class="muted" style="font-size:13px">내 기기끼리 도전 번호·기록 맞추기</span></summary>
+      <p class="status" id="y-st" style="margin-top:8px">꺼짐</p>
+      <div id="y-setup">
+        <p class="note">처음 켜는 기기에서 PIN 또는 패턴을 정하고, 다른 기기에서는 같은 PIN·패턴을 입력하세요. 기록은 이 PIN·패턴으로 잠겨서 저장소에 올라갑니다.</p>
+        <div class="ysg" id="y-type" role="group" aria-label="잠금 방식"><button type="button" data-t="pin">PIN</button><button type="button" data-t="pattern">패턴</button></div>
+        <div id="y-host"></div>
+        <div class="tools" style="margin:8px 0"><button class="btn pri" id="y-on" type="button">동기화 켜기</button></div>
+      </div>
+      <div id="y-ctl" class="tools" style="margin:8px 0" hidden><button class="btn" id="y-now" type="button">지금 동기화</button><button class="btn" id="y-off" type="button">동기화 끄기</button></div>
+      <p class="note" id="y-msg" aria-live="polite"></p>
+    </details>
     <details style="margin-top:12px"><summary class="muted" style="font-size:14px">토큰 설정</summary>
-      <p class="note">GitHub Fine-grained 토큰(이 저장소 · Actions: Read and write). 이 휴대폰에만 저장됩니다.</p>
+      <p class="note">GitHub Fine-grained 토큰(이 저장소 · Actions: Read and write, 기기 동기화는 Contents: Read and write 추가). 이 휴대폰에만 저장됩니다.</p>
       <input id="adm-tk" type="password" autocomplete="off" style="width:100%" placeholder="github_pat_…">
       <div class="tools" style="margin:6px 0"><button class="btn" id="adm-tk-save" type="button">저장</button><button class="btn" id="adm-tk-del" type="button">삭제</button></div>
     </details>
@@ -556,10 +581,11 @@ async function start(){
   const st=D.status||{};$('#banner').hidden=st.state!=='pending';$('#banner-msg').textContent=st.message||'';
   $('#ver').textContent=`Version. ${APP_VER} (${APP_DATE}) · DATA ${String(D.updated).slice(0,10)} (${D.last.drw}회차 반영)`;
   renderTop();renderBuy();setInterval(renderBuy,60000);renderAll();renderPast();route();
+  if(ysec())setTimeout(ySync,300);
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.1.0',APP_DATE='2026-12-06';
+const APP_VER='2.2.0',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -579,7 +605,7 @@ async function admCheck(){
 function openAdm(){
   const g=$('#adm');$('#adm-msg').textContent='';
   if(!$('#adm-man').value)$('#adm-man').value=`${D.next.drw} ${D.next.date} `;
-  try{g.showModal()}catch(e){g.setAttribute('open','')}admCheck();
+  try{g.showModal()}catch(e){g.setAttribute('open','')}admCheck();if($('#y-d').open)yRender();
 }
 $('#adm-x').addEventListener('click',()=>$('#adm').close());
 $('#adm-tk-save').addEventListener('click',async()=>{const v=$('#adm-tk').value.trim();if(!v){$('#adm-msg').textContent='토큰을 붙여 넣으세요';return}
@@ -609,6 +635,128 @@ async function admRun(manual){
 }
 $('#adm-run').addEventListener('click',()=>admRun(''));
 $('#adm-man-run').addEventListener('click',()=>admRun($('#adm-man').value.trim().replace(/\s+/g,' ')));
+
+/* ───── 기기 동기화: 토큰 + PIN/패턴이 있는 기기끼리만. 저장소 sync 브랜치에 암호화해 저장 ─────
+   PIN/패턴 입력은 셀프자산관리(src/secret.js) 방식: PIN 숫자 4~8자리, 패턴 3×3 점 4개 이상 → "P"+점 번호
+   암호화: PBKDF2-SHA256(210,000회) → AES-GCM 256 */
+const YKEY='lotto-sync-secret',YLAST='lotto-sync-last',SYB='sync',SYF='sync/owner.json',YITER=210000,MIN_PAT=4;
+const ysec=()=>{try{return localStorage.getItem(YKEY)||''}catch(e){return ''}};
+const qs=(sel,root)=>(root||document).querySelector(sel);
+function mountPatternPad(host,onDone){
+  host.innerHTML=`<div class="pat"><svg viewBox="0 0 200 200" class="pat-svg" aria-label="패턴 입력판"><polyline class="pat-line" points=""/><line class="pat-tail" x1="0" y1="0" x2="0" y2="0" style="display:none"/>${[...Array(9)].map((_,i)=>`<g class="pat-dot" data-i="${i}"><circle class="pat-hit" cx="${30+(i%3)*70}" cy="${30+Math.floor(i/3)*70}" r="30"/><circle class="pat-pt" cx="${30+(i%3)*70}" cy="${30+Math.floor(i/3)*70}" r="8"/></g>`).join('')}</svg></div>`;
+  const svg=qs('.pat-svg',host),line=qs('.pat-line',host),tail=qs('.pat-tail',host);
+  const pos=i=>[30+(i%3)*70,30+Math.floor(i/3)*70];
+  let path=[],drawing=false,locked=false;
+  const paint=()=>{line.setAttribute('points',path.map(i=>pos(i).join(',')).join(' '));host.querySelectorAll('.pat-dot').forEach(g=>g.classList.toggle('on',path.includes(+g.dataset.i)))};
+  const toLocal=e=>{const r=svg.getBoundingClientRect();return[((e.clientX-r.left)/r.width)*200,((e.clientY-r.top)/r.height)*200]};
+  const nodeAt=([x,y])=>{for(let i=0;i<9;i++){const[px,py]=pos(i);if((x-px)**2+(y-py)**2<26*26)return i}return -1};
+  const add=i=>{if(i<0||path.includes(i))return;
+    if(path.length){const a=path[path.length-1],ax=a%3,ay=Math.floor(a/3),bx=i%3,by=Math.floor(i/3);   /* 건너뛴 가운데 점 포함 */
+      if((ax+bx)%2===0&&(ay+by)%2===0){const mid=((ay+by)/2)*3+(ax+bx)/2;if(mid!==a&&mid!==i&&!path.includes(mid))path.push(mid)}}
+    path.push(i);paint()};
+  const reset=()=>{path=[];drawing=false;tail.style.display='none';paint();host.classList.remove('bad')};
+  svg.addEventListener('pointerdown',e=>{if(locked)return;e.preventDefault();svg.setPointerCapture(e.pointerId);reset();drawing=true;add(nodeAt(toLocal(e)))});
+  svg.addEventListener('pointermove',e=>{if(!drawing)return;const p=toLocal(e);add(nodeAt(p));
+    if(path.length){const[x,y]=pos(path[path.length-1]);tail.setAttribute('x1',x);tail.setAttribute('y1',y);tail.setAttribute('x2',p[0]);tail.setAttribute('y2',p[1]);tail.style.display=''}});
+  const end=()=>{if(!drawing)return;drawing=false;tail.style.display='none';
+    if(path.length<MIN_PAT){host.classList.add('bad');const n=path.length;setTimeout(reset,500);return onDone(null,n?`점을 ${MIN_PAT}개 이상 이어 주세요.`:'')}
+    const secret='P'+path.join('');locked=true;setTimeout(()=>{locked=false;reset()},450);onDone(secret)};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('contextmenu',e=>e.preventDefault());
+  return{reset,flashBad:()=>{host.classList.add('bad');setTimeout(()=>host.classList.remove('bad'),500)}};
+}
+function mountSecret(host,o){            /* o: {type, confirm, onPattern, msg(t)} → {type(), get()} */
+  let type=o.type,pending=null,ready=null,pad=null;
+  const render=()=>{pending=null;ready=null;
+    host.innerHTML=type==='pin'
+      ?`<input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (숫자 4~8자리)">${o.confirm?'<input name="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN 확인">':''}`
+      :`<div class="pat-msg muted">${o.confirm?`점을 ${MIN_PAT}개 이상 이어 패턴을 그리세요`:'패턴을 그리세요'}</div><div class="pat-host"></div>`;
+    if(type==='pattern'){const m=qs('.pat-msg',host);
+      pad=mountPatternPad(qs('.pat-host',host),(sec,why)=>{
+        if(!sec){if(why)m.textContent=why;return}
+        if(!o.confirm){ready=sec;m.textContent='확인 중…';return o.onPattern&&o.onPattern(sec)}
+        if(!pending){pending=sec;ready=null;m.classList.remove('ok');m.textContent='같은 패턴을 한 번 더 그려 주세요';return}
+        if(pending===sec){ready=sec;m.textContent='✓ 패턴이 입력되었습니다';m.classList.add('ok');return o.onPattern&&o.onPattern(sec)}
+        pending=null;ready=null;m.classList.remove('ok');m.textContent='두 패턴이 달라요. 처음부터 다시 그려 주세요';pad.flashBad()})}};
+  render();
+  return{type:()=>type,setType(t){type=t;render()},
+    get(){if(type==='pattern'){if(!ready){o.msg(o.confirm?'패턴을 두 번 같게 그려 주세요.':'패턴을 그려 주세요.');return null}return ready}
+      const p=qs('input[name=pin]',host).value;
+      if(!/^\d{4,8}$/.test(p)){o.msg('PIN은 숫자 4~8자리입니다.');return null}
+      if(o.confirm&&p!==qs('input[name=pin2]',host).value){o.msg('PIN이 서로 다릅니다.');return null}
+      return p}};
+}
+const yb64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode(...u8.subarray(i,i+0x8000));return btoa(s)};
+const yunb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+let yKey=null,ySaltB=null;
+async function yDerive(secret,saltB){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+  yKey=await crypto.subtle.deriveKey({name:'PBKDF2',salt:yunb64(saltB),iterations:YITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);ySaltB=saltB}
+async function yEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},yKey,new TextEncoder().encode(JSON.stringify(obj))));
+  return{v:1,kdf:'PBKDF2-SHA256',iter:YITER,salt:ySaltB,iv:yb64(iv),data:yb64(d),at:nowISO()}}
+async function yDec(v){if(ySaltB!==v.salt||!yKey)await yDerive(ysec(),v.salt);
+  try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:yunb64(v.iv)},yKey,yunb64(v.data))))}
+  catch(e){yKey=null;throw new Error('PIN·패턴이 처음 정한 것과 다릅니다')}}
+async function yGet(){const r=await gh(`/contents/${SYF}?ref=${SYB}`,{cache:'no-store'});
+  if(r.status===404)return null;if(r.status===401)throw new Error('토큰이 만료되었거나 잘못되었습니다');if(!r.ok)throw new Error('동기화 파일 조회 실패 ('+r.status+')');
+  const j=await r.json();return{sha:j.sha,vault:JSON.parse(atob(j.content.replace(/\s/g,'')))}}
+const NOPERM='토큰에 Contents 쓰기 권한이 없습니다 (GitHub 토큰 설정에서 Contents: Read and write 추가)';
+async function yEnsureBranch(){if((await gh(`/git/ref/heads/${SYB}`,{cache:'no-store'})).ok)return;
+  const m=await gh('/git/ref/heads/main',{cache:'no-store'}).then(x=>x.json());
+  const c=await gh('/git/refs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:'refs/heads/'+SYB,sha:m.object.sha})});
+  if(!c.ok&&c.status!==422)throw new Error(c.status===403||c.status===404?NOPERM:'동기화 공간 만들기 실패 ('+c.status+')')}
+async function yPut(vault,sha){const body={message:'기기 동기화',content:btoa(JSON.stringify(vault)),branch:SYB};if(sha)body.sha=sha;
+  const r=await gh(`/contents/${SYF}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===403||r.status===404)throw new Error(NOPERM);if(r.status===409||r.status===422)return false;if(!r.ok)throw new Error('업로드 실패 ('+r.status+')');return true}
+/* 합치기: 수동 변경(번호 섞기·구매 저장·복원)이 자동 선택보다 우선, 같으면 나중 것. 자동끼리는 먼저 올라간 쪽 */
+const yRank=p=>p?(p.a?'1':'2'+(/^\d{4}-/.test(p.t||'')?p.t:'0')):'0';
+function yMerge(R){let ch=false;
+  for(const d in R.picks){if(yRank(R.picks[d])>=yRank(S.picks[d])&&JSON.stringify(R.picks[d])!==JSON.stringify(S.picks[d])){S.picks[d]=R.picks[d];ch=true}}
+  if((R.u||'')>(S.u||'')){S.count=R.count;S.u=R.u;ch=true}return ch}
+const yDiff=R=>(S.u||'')!==(R.u||'')||S.count!==R.count||Object.keys(S.picks).some(d=>JSON.stringify(S.picks[d])!==JSON.stringify(R.picks[d]));
+let yBusy=false,yAgain=false,yT=null;
+function yStatus(t){$('#y-st').innerHTML=t}
+async function ySync(){
+  if(!ysec()||!atk())return false;if(yBusy){yAgain=true;return false}yBusy=true;yStatus('⏳ 동기화 중…');
+  try{
+    for(let k=0;k<3;k++){
+      const cur=await yGet();let sha=null;
+      if(cur){sha=cur.vault?cur.sha:null;const R=await yDec(cur.vault);
+        if(yMerge(R)){writeS();ensurePick();renderAll()}
+        if(!yDiff(R))break}
+      else{await yEnsureBranch();if(!yKey)await yDerive(ysec(),yb64(crypto.getRandomValues(new Uint8Array(16))))}
+      if(await yPut(await yEnc({count:S.count,u:S.u||'',picks:S.picks}),sha))break;
+    }
+    const t=kstNow().toISOString().slice(5,16).replace('T',' ');try{localStorage.setItem(YLAST,t)}catch(e){}
+    yStatus(`✅ 동기화 켜짐 · 마지막 동기화 ${t}`);return true;
+  }catch(e){yStatus('❌ '+e.message);return false}
+  finally{yBusy=false;if(yAgain){yAgain=false;setTimeout(ySync,500)}}
+}
+function ySchedule(){if(!ysec()||!atk())return;clearTimeout(yT);yT=setTimeout(ySync,1500)}
+let ySec=null,yType='pin';
+async function yRender(){
+  const on=!!ysec();$('#y-setup').hidden=on;$('#y-ctl').hidden=!on;$('#y-msg').textContent='';
+  if(on){let t='';try{t=localStorage.getItem(YLAST)||''}catch(e){}yStatus(`✅ 동기화 켜짐${t?' · 마지막 동기화 '+t:''}`);return}
+  if(!atk()){yStatus('🔒 먼저 아래 <b>토큰 설정</b>에서 토큰을 저장하세요');$('#y-setup').hidden=true;return}
+  yStatus('꺼짐 · 확인 중…');let exists=false;
+  try{exists=!!(await yGet())}catch(e){yStatus('❌ '+e.message);return}
+  yStatus(exists?'꺼짐 · 다른 기기에서 이미 켰습니다. <b>같은 PIN·패턴</b>을 입력하세요':'꺼짐 · 처음 켜는 기기입니다. PIN 또는 패턴을 정하세요');
+  document.querySelectorAll('#y-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===yType));
+  ySec=mountSecret($('#y-host'),{type:yType,confirm:!exists,msg:t=>$('#y-msg').textContent=t,onPattern:()=>yEnable()});
+}
+async function yEnable(){
+  const sec=ySec&&ySec.get();if(!sec)return;
+  try{localStorage.setItem(YKEY,sec)}catch(e){}yKey=null;ySaltB=null;
+  $('#y-setup').hidden=true;$('#y-msg').textContent='처음 연결은 몇 초 걸립니다…';
+  if(await ySync()){$('#y-msg').textContent='✅ 동기화를 켰습니다. 이 기기의 도전 번호·기록이 다른 기기와 맞춰졌습니다.';$('#y-ctl').hidden=false}
+  else{const m=$('#y-st').textContent;try{localStorage.removeItem(YKEY)}catch(e){}await yRender();$('#y-msg').textContent=m}
+}
+$('#y-type').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;yType=b.dataset.t;
+  document.querySelectorAll('#y-type button').forEach(x=>x.setAttribute('aria-pressed',x===b));ySec&&ySec.setType(yType)});
+$('#y-on').addEventListener('click',yEnable);
+$('#y-now').addEventListener('click',ySync);
+$('#y-off').addEventListener('click',()=>{try{localStorage.removeItem(YKEY);localStorage.removeItem(YLAST)}catch(e){}yKey=null;yRender();$('#y-msg').textContent='이 기기의 동기화를 껐습니다 (기록은 이 기기에 그대로 남음)'});
+$('#y-d').addEventListener('toggle',e=>{if(e.target.open)yRender()});
+let yVis=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D&&Date.now()-yVis>30000){yVis=Date.now();ySync()}});
 $('#how-open').addEventListener('click',()=>{const f=$('#how-fixed');f.hidden=!(D&&D.next.fixed);
   if(D&&D.next.fixed)f.innerHTML=`이번 <b>${D.next.drw}회</b>는 엑셀에서 정한 <b>${D.next.combos.length}개 그대로</b>여서 번호 섞기와 개수 변경이 없어요. 다음 회차부터 아래 방식으로 바뀌어요.`;
   const g=$('#how');try{g.showModal()}catch(x){g.setAttribute('open','')}});
@@ -625,8 +773,10 @@ renderTheme();
 /* ───── 이 기기 저장소: 고른 조합·구매 표시·개수 설정 (서버로 보내지 않음) ───── */
 const SKEY='lotto-note-v2';
 let S={v:1,count:25,picks:{}};
-function loadS(){try{const v=JSON.parse(localStorage.getItem(SKEY));if(v&&typeof v==='object'&&v.picks)S={v:1,count:+v.count||25,picks:v.picks}}catch(e){}}
-function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S));return true}catch(e){$('#picked').textContent='⚠ 이 브라우저에 저장할 수 없습니다 (사생활 보호 모드 확인)';return false}}
+function loadS(){try{const v=JSON.parse(localStorage.getItem(SKEY));if(v&&typeof v==='object'&&v.picks)S={v:1,count:+v.count||25,u:v.u||'',picks:v.picks}}catch(e){}}
+function writeS(){try{localStorage.setItem(SKEY,JSON.stringify(S));return true}catch(e){$('#picked').textContent='⚠ 이 브라우저에 저장할 수 없습니다 (사생활 보호 모드 확인)';return false}}
+function saveS(){const ok=writeS();if(ok&&typeof ySchedule==='function')ySchedule();return ok}
+const nowISO=()=>new Date().toISOString();
 const kstNow=()=>new Date(Date.now()+9*3600e3);
 function closed(){const [y,m,d]=D.next.date.split('.').map(Number);return kstNow().getTime()>=Date.UTC(y,m-1,d,20,0)}
 /* 균형 셔플: 홀짝 비율은 정확히, 번호별 출현 횟수·합계 구간은 최대한 고르게 */
@@ -678,7 +828,7 @@ function newPick(k){
 }
 function ensurePick(){
   const d=D.next.drw;
-  if(!S.picks[d]&&!closed()){S.picks[d]=newPick(S.count);saveS()}
+  if(!S.picks[d]&&!closed()){S.picks[d]={...newPick(S.count),a:1};saveS()}   /* a:1 = 자동으로 고른 것 (동기화 시 수동 변경이 우선) */
   const p=S.picks[d];
   if(p&&p.s.some(i=>!(i>=0&&i<D.next.combos.length))){S.picks[d]=newPick(S.count);saveS()}   /* 세트가 바뀐 경우 */
 }
@@ -728,7 +878,7 @@ $('#sb-cancel').addEventListener('click',()=>{editing=false;applyBought()});
 $('#sb-save').addEventListener('click',()=>{
   if(!bought.size){$('#sb-txt').textContent='최소 1조합은 남겨 주세요';return}
   const p=curPick(),list=p.s.filter(i=>bought.has(i));
-  p.b=list.length===p.s.length?null:list;editing=false;
+  p.b=list.length===p.s.length?null:list;p.t=nowISO();delete p.a;editing=false;
   if(saveS())$('#picked').textContent='✅ 이 기기에 저장했습니다';applyBought();renderRecords();
 });
 $('#grid').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const i=+tr.dataset.i;
@@ -740,11 +890,11 @@ document.addEventListener('keydown',e=>{
 });
 function reshuffle(k){
   if(closed()||D.next.fixed)return;
-  undoPick=curPick();S.count=k;S.picks[D.next.drw]=newPick(k);saveS();renderNext();applyBought();
+  undoPick=curPick();S.count=k;S.u=nowISO();S.picks[D.next.drw]=newPick(k);saveS();renderNext();applyBought();
   $('#picked').textContent=`${k}개를 새로 골랐습니다 ·`;
 }
 $('#shuffle').addEventListener('click',()=>reshuffle(view().length||S.count));
-$('#undo').addEventListener('click',()=>{if(!undoPick||closed())return;S.picks[D.next.drw]=undoPick;S.count=undoPick.s.length;undoPick=null;saveS();renderNext();applyBought();$('#picked').textContent='이전 조합으로 되돌렸습니다'});
+$('#undo').addEventListener('click',()=>{if(!undoPick||closed())return;S.picks[D.next.drw]={...undoPick,t:nowISO()};delete S.picks[D.next.drw].a;S.count=undoPick.s.length;S.u=nowISO();undoPick=null;saveS();renderNext();applyBought();$('#picked').textContent='이전 조합으로 되돌렸습니다'});
 $('#copy').addEventListener('click',async()=>{
   const V=view(),txt=V.map((c,i)=>String(i+1).padStart(2,'0')+'. '+c.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
   try{await navigator.clipboard.writeText(txt);$('#copy').textContent='복사됨'}catch(e){$('#copy').textContent='복사 실패: 길게 눌러 선택'}
@@ -788,7 +938,8 @@ function fromCode(t){
 function restore(obj){
   const n=Object.keys(obj.picks).length;
   if(!confirmMsg(n))return;
-  Object.assign(S.picks,obj.picks);S.count=obj.count;
+  const t=nowISO();for(const d in obj.picks)obj.picks[d].t=t;
+  Object.assign(S.picks,obj.picks);S.count=obj.count;S.u=t;
   if(saveS()){renderAll();$('#bk-msg').textContent=`✅ ${n}회차 기록을 복원했습니다 (같은 회차는 백업 내용으로 바뀜)`}
 }
 let pendingRestore=0;
