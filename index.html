@@ -664,7 +664,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.4.0',APP_DATE='2026-12-06';
+const APP_VER='2.4.1',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -925,10 +925,11 @@ function render(){
   let yb='';const yrs={};R.forEach((r,i)=>{const y=r[1].slice(0,4);(yrs[y]=yrs[y]||[]).push(sums[i])});
   const yk=Object.keys(yrs).sort();
   if(yk.length>=2){const ya=yk.map(y=>[y,yrs[y].reduce((a,b)=>a+b,0)/yrs[y].length]),lo=Math.min(...ya.map(x=>x[1]))-5,hi=Math.max(...ya.map(x=>x[1]));
-    yb=`<h4 style="margin:12px 0 5px;font-size:13px;color:var(--sub);font-weight:500">연도별 평균 합계 (엑셀 그래프)</h4><div class="rows">${ya.reverse().map(([y,v])=>`<div class="row"><span class="lb">${y}</span><span class="trk"><i style="width:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><span class="v">${f1(v)}</span></div>`).join('')}</div>`}
+    yb=`<p class="lead">해마다 1등 번호 6개 합계의 평균 · 전체 평균 <b>${f1(sa)}</b></p><div class="rows">${ya.reverse().map(([y,v])=>`<div class="row"><span class="lb">${y}</span><span class="trk"><i style="width:${((v-lo)/(hi-lo)*100).toFixed(1)}%"></i></span><span class="v">${f1(v)}</span></div>`).join('')}</div>`}
   out.push(card('번호 합계','엑셀 [1] · 동행복권 번호합',
     `<p class="lead">평균 <b>${f1(sa)}</b> · 가운데값 <b>${med}</b> · 최소 ${ss[0]} · 최대 ${ss[N-1]} · 생성 기준 110~170 안: <b>${f1(pct(sums.filter(s=>s>=110&&s<=170).length,N))}%</b></p>`+
-    rowsHTML(sc.map(([l,c])=>[l,c,c===smx]),N)+yb));
+    rowsHTML(sc.map(([l,c])=>[l,c,c===smx]),N)));
+  if(yb)out.push(card('연도별 평균 합계','',yb));
 
   /* 4. 홀짝 */
   const oe=Array(7).fill(0);for(const r of R)oe[nums(r).filter(n=>n%2).length]++;
