@@ -84,9 +84,9 @@ def cmd_weekly(a):
     cur, draws = load('current.json'), load('draws.json')
     N = cur['drw']
     if os.path.exists(P(f'history/{N}.json')):
-        print(f'{N}회는 이미 반영됨'); build(); return 0
+        print(f'{N}회는 이미 반영됨 (변경 없음)'); return 0
     if now() < deadline(cur['date']) + timedelta(minutes=40) and not a.manual:
-        print('아직 추첨 전'); build(); return 0
+        print(f'{N}회 아직 추첨 전 — 이미 최신 상태 (변경 없음)'); return 0
     import sources
     draw = None
     if a.manual:
