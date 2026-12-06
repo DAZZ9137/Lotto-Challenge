@@ -86,6 +86,15 @@ def cmd_weekly(a):
     if os.path.exists(P(f'history/{N}.json')):
         print(f'{N}회는 이미 반영됨 (변경 없음)'); return 0
     if now() < deadline(cur['date']) + timedelta(minutes=40) and not a.manual:
+        # 직전 회차 1등 판매점이 반영 시점에 아직 공개 전이었으면 다시 조회
+        P_ = N - 1; stores = load('stores.json', {})
+        if P_ >= 262 and str(P_) not in stores and draws and draws[0][0] == P_ and draws[0][9] > 0:
+            import sources as S
+            try: lst = S.fetch_stores(P_)
+            except Exception as e: lst = []; print('  - 판매점 재조회 실패:', e)
+            if lst:
+                stores[str(P_)] = {'total': draws[0][9], 'list': lst}; save('stores.json', stores, compact=True)
+                build(); print(f'{P_}회 1등 판매점 {len(lst)}곳 추가 반영'); return 0
         print(f'{N}회 아직 추첨 전 — 이미 최신 상태 (변경 없음)'); return 0
     import sources
     draw = None
@@ -105,8 +114,10 @@ def cmd_weekly(a):
         draw = sources.fetch_draw(N)
     if draw is None:
         msg = f'{N}회 결과 자동 조회 실패 · PC 보조 조회 또는 직접 입력 필요'
+        if not a.final:                       # 이른 시도(토 밤~일 새벽)는 결과 공개 전일 수 있어 화면 경고 없이 다음 시도로 넘김
+            print(f'{N}회 결과 아직 조회 안 됨 — 다음 예약 시도에서 다시 확인'); return 0
         build({'state': 'pending', 'message': msg, 'at': stamp()}); print(msg)
-        return 1 if a.final else 0
+        return 1
     assert draws[0][0] == N - 1, f'회차 연속성 오류: 저장 최신 {draws[0][0]}, 처리 {N}'
     res = evaluate(cur, draw)
     save(f'history/{N}.json', {**{k: cur.get(k) for k in ('drw', 'date', 'combos', 'groups', 'count', 'fixed', 'seed', 'source')},
@@ -114,7 +125,9 @@ def cmd_weekly(a):
     draws.insert(0, [N, draw['date'], *draw['nums'], draw['bonus'], *draw['prizes']['1']])
     save('draws.json', draws, compact=True)
     import sources as S
-    stores = load('stores.json', {}); lst = S.fetch_stores(N)
+    stores = load('stores.json', {})
+    try: lst = S.fetch_stores(N)
+    except Exception as e: lst = []; print('  - 판매점 조회 실패(다음 시도에서 재조회):', e)
     if lst: stores[str(N)] = {'total': draw['prizes']['1'][0], 'list': lst}; save('stores.json', stores, compact=True)
     nd = (datetime.strptime(draw['date'], '%Y.%m.%d') + timedelta(days=7)).strftime('%Y.%m.%d')
     save('current.json', new_current(N + 1, nd, draw['nums']))

@@ -347,12 +347,12 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="dh"><div><h3 id="how-t">도전 번호는 이렇게 작동해요</h3></div><button class="btn" id="how-x" type="button">닫기</button></div>
   <div class="db help">
     <p id="how-fixed" class="status" hidden></p>
-    <p><b>① 매주 일요일 아침, 번호 50세트가 새로 만들어져요</b><br>이번 주에 쓸 번호 조합 50개를 자동으로 만들어요. 이 앱을 쓰는 사람은 모두 똑같은 50개를 받아요.</p>
+    <p><b>① 매주 토요일 밤~일요일 오전, 번호 50세트가 새로 만들어져요</b><br>추첨 결과가 나오면 다음 주에 쓸 번호 조합 50개를 자동으로 만들어요. 이 앱을 쓰는 사람은 모두 똑같은 50개를 받아요.</p>
     <p><b>② 그중에서 내가 정한 개수만큼만 보여 줘요</b><br>'조합 설정'에서 개수(1~50개)를 정하면, 50개 중에서 그만큼 골라 1번부터 차례로 보여 줘요. 정한 개수는 다음 주에도 그대로예요.</p>
     <p><b>③ 마음에 안 들면 '번호 섞기'</b><br>누를 때마다 50개 안에서 다른 조합으로 다시 골라요. 홀짝이나 특정 번호가 한쪽으로 몰리지 않게 골라 줘요. 바로 전 조합으로 돌아가려면 '되돌리기'를 누르세요.</p>
     <p><b>④ 산 만큼 표시하기</b><br>전부 샀으면 그대로 두면 돼요. 일부만 샀으면 '일부만 샀어요'를 누르고, 안 산 줄을 눌러 뺀 뒤 '저장'하세요.</p>
     <p><b>⑤ 토요일 저녁 8시에 확정돼요</b><br>판매가 마감되는 순간 화면에 있던 조합이 이번 주 내 도전 번호가 되고, 그 뒤에는 바꿀 수 없어요.</p>
-    <p><b>⑥ 일요일에 알아서 맞춰 봐요</b><br>당첨번호가 나오면 이 휴대폰이 내 번호와 맞춰 보고 '지난 회차'와 '내 기록'에 결과를 보여 줘요.</p>
+    <p><b>⑥ 추첨이 끝나면 알아서 맞춰 봐요</b><br>당첨번호가 나오면 이 휴대폰이 내 번호와 맞춰 보고 '지난 회차'와 '내 기록'에 결과를 보여 줘요.</p>
     <p style="margin-top:18px"><b>내 번호와 기록은 어디에 저장되나요?</b></p>
     <ul><li><b>지금 쓰는 이 휴대폰 안에만</b> 저장돼요. 다른 사람에게 보이지 않아요.</li><li>다른 사람이 번호를 섞거나 개수를 바꿔도 내 화면은 그대로예요.</li><li>휴대폰이나 인터넷 앱(크롬·삼성 인터넷 등)을 바꾸면 기록이 따라오지 않아요. 바꾸기 전에 '내 기록' 맨 아래 <b>기록 백업</b>으로 옮기세요.</li><li>아이폰은 사파리 공유 버튼 → <b>'홈 화면에 추가'</b>로 설치해서 쓰세요. 그래야 기록이 지워지지 않아요.</li></ul>
   </div>
@@ -447,7 +447,7 @@ function renderNext(){
       rows+=`<tr data-i="${i}"><td><button class="nob" type="button" aria-pressed="false">${String(i+1).padStart(2,'0')}</button></td>${c.map(n=>`<td class="n ${cellCls[band(n)]}">${esc(n)}</td>`).join('')}<td class="sm">${s}</td><td class="sm">${o}:${6-o}</td></tr>`;
     }
   });
-  $('#grid tbody').innerHTML=rows||`<tr><td colspan="9" style="border:0;padding:0"><div class="empty">마감 전에 이 기기에서 고른 조합이 없어, 이번 회차는 도전 기록이 없습니다.<br>다음 회차는 일요일 아침에 새로 열립니다.</div></td></tr>`;
+  $('#grid tbody').innerHTML=rows||`<tr><td colspan="9" style="border:0;padding:0"><div class="empty">마감 전에 이 기기에서 고른 조합이 없어, 이번 회차는 도전 기록이 없습니다.<br>다음 회차는 토요일 밤~일요일 오전에 새로 열립니다.</div></td></tr>`;
   $('#copy').textContent=`${V.length}조합 복사`;
   sel=-1;
 }
@@ -542,7 +542,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.0.0',APP_DATE='2026-12-04';
+const APP_VER='2.0.1',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 $('#how-open').addEventListener('click',()=>{const f=$('#how-fixed');f.hidden=!(D&&D.next.fixed);
   if(D&&D.next.fixed)f.innerHTML=`이번 <b>${D.next.drw}회</b>는 엑셀에서 정한 <b>${D.next.combos.length}개 그대로</b>여서 번호 섞기와 개수 변경이 없어요. 다음 회차부터 아래 방식으로 바뀌어요.`;

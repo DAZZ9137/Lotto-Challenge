@@ -1,17 +1,17 @@
 name: 주간 결과 반영
-# 일요일 07:17 / 08:43 / 10:29 / 12:11 / 14:37 / 17:53, 월요일 08:23 (KST) 자동 실행.
-# 이미 반영된 회차면 아무것도 하지 않음.
-# 정각(:00)은 GitHub 부하가 몰려 예약 실행이 지연·누락될 수 있어 정각을 피하고 시도를 여러 번 둠.
+# 토 22:13 / 일 00:23 · 03:07 · 05:19 · 07:17 · 10:29 (KST) 자동 실행. 이미 반영된 회차면 아무것도 하지 않음.
+# 정각(:00)은 GitHub 부하가 몰려 예약 실행이 지연·누락될 수 있어 정각을 피함.
+# 마지막 시도(일 10:29)까지 조회가 안 되면 앱에 '직접 입력 필요' 알림을 띄움.
+# 반영 후 예약 시도에서는 1등 판매점이 비어 있으면 다시 조회함.
 # 자동 조회가 막혔을 때: Actions → '주간 결과 반영' → Run workflow 에 번호를 직접 입력
 on:
   schedule:
+    - cron: '13 13 * * 6'
+    - cron: '23 15 * * 6'
+    - cron: '7 18 * * 6'
+    - cron: '19 20 * * 6'
     - cron: '17 22 * * 6'
-    - cron: '43 23 * * 6'
     - cron: '29 1 * * 0'
-    - cron: '11 3 * * 0'
-    - cron: '37 5 * * 0'
-    - cron: '53 8 * * 0'
-    - cron: '23 23 * * 0'
   workflow_dispatch:
     inputs:
       manual:
@@ -35,7 +35,7 @@ jobs:
       - name: 결과 반영
         env:
           MANUAL: ${{ github.event.inputs.manual }}
-          FINAL: ${{ github.event.schedule == '0 4 * * 0' && '--final' || '' }}
+          FINAL: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '29 1 * * 0') && '--final' || '' }}
         run: |
           if [ -n "$MANUAL" ]; then python engine/app.py weekly --manual "$MANUAL"; else python engine/app.py weekly $FINAL; fi
       - name: 저장
