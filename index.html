@@ -379,10 +379,11 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
       <div id="y-ctl" class="tools" style="margin:8px 0" hidden><button class="btn" id="y-now" type="button">지금 동기화</button><button class="btn" id="y-off" type="button">동기화 끄기</button></div>
       <p class="note" id="y-msg" aria-live="polite"></p>
     </details>
-    <details style="margin-top:12px"><summary class="muted" style="font-size:14px">토큰 설정</summary>
+    <details id="tk-d" style="margin-top:12px"><summary class="muted" style="font-size:14px">토큰 설정</summary>
       <p class="note">GitHub Fine-grained 토큰(이 저장소 · Actions: Read and write, 기기 동기화는 Contents: Read and write 추가). 이 휴대폰에만 저장됩니다.</p>
       <input id="adm-tk" type="password" autocomplete="off" style="width:100%" placeholder="github_pat_…">
-      <div class="tools" style="margin:6px 0"><button class="btn" id="adm-tk-save" type="button">저장</button><button class="btn" id="adm-tk-del" type="button">삭제</button></div>
+      <div class="tools" style="margin:6px 0"><button class="btn pri" id="adm-tk-save" type="button">저장</button><button class="btn" id="adm-tk-del" type="button">삭제</button></div>
+      <div class="status" id="adm-tk-st" aria-live="polite" style="line-height:1.7"></div>
     </details>
   </div>
 </dialog>
@@ -586,7 +587,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.2.1',APP_DATE='2026-12-06';
+const APP_VER='2.2.2',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -609,9 +610,28 @@ function openAdm(){
   try{g.showModal()}catch(e){g.setAttribute('open','')}admCheck();if($('#y-d').open)yRender();
 }
 $('#adm-x').addEventListener('click',()=>$('#adm').close());
-$('#adm-tk-save').addEventListener('click',async()=>{const v=$('#adm-tk').value.trim();if(!v){$('#adm-msg').textContent='토큰을 붙여 넣으세요';return}
-  try{localStorage.setItem(AKEY,v)}catch(e){}$('#adm-tk').value='';$('#adm-msg').textContent=(await admCheck())?'✅ 토큰을 저장했습니다':'❌ 토큰을 확인해 주세요 (저장은 됨)'});
-$('#adm-tk-del').addEventListener('click',()=>{try{localStorage.removeItem(AKEY)}catch(e){}admCheck();$('#adm-msg').textContent='토큰을 삭제했습니다'});
+/* 토큰 점검: ① 저장 ② 토큰 유효 ③ 저장소 접근 ④ 쓰기 권한(이미 있는 main 브랜치를 다시 만들려 해서 422=권한 있음, 403=없음 · 아무것도 바뀌지 않음) */
+async function tkCheck(){
+  const el=$('#adm-tk-st'),t=atk(),L=[];
+  const show=()=>el.innerHTML=L.join('<br>');
+  if(!t){el.innerHTML='🔒 저장된 토큰 없음';return false}
+  L.push(`✅ 이 기기에 저장됨 (끝자리 …${esc(t.slice(-4))})`);L.push('⏳ GitHub 확인 중…');show();
+  try{
+    const r=await gh('',{cache:'no-store'});L.pop();
+    if(r.status===401){L.push('❌ 토큰이 틀렸거나 만료되었습니다 → 다시 붙여 넣기');show();return false}
+    if(!r.ok){L.push('❌ 저장소 확인 실패 ('+r.status+')');show();return false}
+    L.push('✅ 토큰 정상 · 저장소 연결됨');show();
+    const w=await gh('/git/refs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:'refs/heads/main',sha:'0000000000000000000000000000000000000000'})});
+    if(w.status===422){L.push('✅ 쓰기 권한 있음 → 결과 반영 실행·기기 동기화 사용 가능');show();return true}
+    L.push('❌ 쓰기 권한 없음 → GitHub 토큰 설정에서 Lotto-Challenge 저장소 · Actions/Contents: Read and write');show();return false;
+  }catch(e){L.pop();L.push('❌ 네트워크 오류 → 잠시 뒤 다시');show();return false}
+}
+$('#adm-tk-save').addEventListener('click',async()=>{const v=$('#adm-tk').value.trim().replace(/\s+/g,'');
+  if(!v){$('#adm-tk-st').textContent='⚠ 위 칸에 토큰을 붙여 넣은 뒤 저장을 누르세요';return}
+  try{localStorage.setItem(AKEY,v)}catch(e){$('#adm-tk-st').textContent='❌ 이 브라우저에 저장할 수 없습니다';return}
+  $('#adm-tk').value='';await tkCheck();admCheck()});
+$('#adm-tk-del').addEventListener('click',()=>{try{localStorage.removeItem(AKEY)}catch(e){}$('#adm-tk-st').textContent='토큰을 삭제했습니다';admCheck()});
+$('#tk-d').addEventListener('toggle',e=>{if(e.target.open)tkCheck()});
 let admBusy=false;
 async function admRun(manual){
   if(admBusy)return;const m=$('#adm-msg');
