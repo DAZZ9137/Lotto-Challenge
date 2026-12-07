@@ -74,7 +74,9 @@ button{font:inherit;color:inherit}
   .tabs .wrap{gap:2px}
   .tabs a{gap:2px;padding:6px 2px 4px;min-height:54px;border:0;border-radius:12px;background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
   .tabs a svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .tabs a[aria-current=page]{background:var(--panel);color:var(--ink);border:0}
+  .tabs a{position:relative}
+  .tabs a[aria-current=page]{--ac:light-dark(#2563eb,#60a5fa);background:color-mix(in srgb,var(--ac) 13%,var(--bg));color:var(--ac);border:0}
+  .tabs a[aria-current=page]::before{content:"";position:absolute;top:-7px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--ac)}
   body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
   #savebar{bottom:calc(76px + env(safe-area-inset-bottom));padding:10px 12px;gap:6px}
   #savebar span{flex:1 1 100%;min-width:0;font-size:14px}
@@ -753,7 +755,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.6.2',APP_DATE='2026-12-07';
+const APP_VER='2.6.3',APP_DATE='2026-12-07';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
