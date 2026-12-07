@@ -323,10 +323,10 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 @media(max-width:760px){#pa .cards{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1200px){#pa .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1700px){#pa .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
+#pl .card,#pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
 #pa .card.w{grid-column:1/-1}
-#pa .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#pa .card h3{font-size:19px;margin:0;line-height:1.25}
+#pl .ch,#pa .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pl .card h3,#pa .card h3{font-size:19px;margin:0;line-height:1.25}
 #pa .cmpb{flex:none;min-height:34px;padding:0 10px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 #pa .cmpb:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 #pa .lead{font-size:14px;margin:6px 0 10px;color:var(--sub)}
@@ -350,16 +350,16 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 #pa .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 @media(max-width:420px){#pa .two{grid-template-columns:minmax(0,1fr)}}
 #pa .two h4,#pa .h4{margin:0 0 5px;font-size:13px;color:var(--sub);font-weight:500}
-#pa .pkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-#pa .pkp div{background:var(--bg);border-radius:10px;padding:8px 10px}
-#pa .pkp small{display:block;font-size:12px;color:var(--sub)}
-#pa .pkp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
+#pl .pkp,#pa .pkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+#pl .pkp div,#pa .pkp div{background:var(--bg);border-radius:10px;padding:8px 10px}
+#pl .pkp small,#pa .pkp small{display:block;font-size:12px;color:var(--sub)}
+#pl .pkp b,#pa .pkp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
 #pa table{width:100%;border-collapse:collapse;font-size:14px}
 #pa th,#pa td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 #pa th{font-size:12px;color:var(--sub);font-weight:500}
 #pa td.r,#pa th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pa td .balls{--s:24px;gap:3px;flex-wrap:nowrap}
-#pa .ext{font-size:12px;color:var(--sub);margin-top:8px}
+#pl .ext,#pa .ext{font-size:12px;color:var(--sub);margin-top:8px}
 #pa #cmp{width:min(760px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink)}
 #pa #cmp::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){#pa #cmp{width:100vw;height:100dvh;border-radius:0}}
@@ -741,7 +741,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.6.0',APP_DATE='2026-12-07';
+const APP_VER='2.6.1',APP_DATE='2026-12-07';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -1078,8 +1078,8 @@ function renderPrize(){            /* 회차별 1등 번호 맨 위: 전체 회�
   const R=DRAWS,pz=R.filter(r=>r[9]>0&&r[10]>0);if(!pz.length)return;
   const f1=x=>(Math.round(x*10)/10).toLocaleString('ko-KR'),eok=x=>x>=1e8?f1(x/1e8)+'억':Math.round(x/1e4).toLocaleString('ko-KR')+'만';
   const mx=pz.reduce((a,b)=>b[10]>a[10]?b:a),mn=pz.reduce((a,b)=>b[10]<a[10]?b:a),avg=pz.reduce((a,b)=>a+b[10],0)/pz.length,wn=pz.reduce((a,b)=>a+b[9],0)/pz.length;
-  $('#pl-prize').innerHTML=`<h3>1등 당첨금 <span class="muted" style="font-family:'Noto Sans KR',sans-serif;font-size:13px;font-weight:500">전체 ${R[R.length-1][0]}~${R[0][0]}회</span></h3>
-    <div class="pkp" style="margin-top:8px"><div><small>1인당 평균</small><b>${eok(avg)}원</b></div><div><small>최고 (${mx[0]}회)</small><b>${eok(mx[10])}원</b></div><div><small>최저 (${mn[0]}회)</small><b>${eok(mn[10])}원</b></div></div>
+  $('#pl-prize').innerHTML=`<div class="ch"><h3>1등 당첨금</h3><span class="muted" style="font-size:13px">전체 ${R[R.length-1][0]}~${R[0][0]}회</span></div>
+    <div class="pkp"><div><small>1인당 평균</small><b>${eok(avg)}원</b></div><div><small>최고 (${mx[0]}회)</small><b>${eok(mx[10])}원</b></div><div><small>최저 (${mn[0]}회)</small><b>${eok(mn[10])}원</b></div></div>
     <p class="ext">회차당 1등 평균 ${f1(wn)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`;
 }
 function pastView(stat){$('#pv-list').setAttribute('aria-pressed',!stat);$('#pv-stat').setAttribute('aria-pressed',stat);$('#pl').hidden=stat;$('#pa').hidden=!stat;if(stat)statOpen()}
