@@ -142,6 +142,7 @@ td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid th,.grid td{padding:0;text-align:center;border:1px solid var(--line);height:40px}
 .grid th{height:32px}
 .grid tr.gh th{background:var(--panel);font-size:12px}
+.grid tr.gsp td{height:8px;padding:0;border:0;background:transparent}
 .grid col.cn{width:64px}.grid col.cs{width:56px}.grid col.co{width:58px}
 .grid td.n{font-weight:700;font-size:17px}
 :root{--yc:light-dark(#fff1c2,#7d6312);--bc:light-dark(#d7ecfb,#1e5a88);--rc:light-dark(#fddadb,#8a3036);--gc:light-dark(#e6e8eb,#52575f);--nc:light-dark(#e3f4d3,#3f6c28)}
@@ -620,8 +621,9 @@ function renderNext(){
   const N=D.next,V=view();
   $('#next-sub').textContent=`제${N.drw}회 · ${N.date.slice(5)}(토) 20:35 추첨 · 마감 20:00`;
   let rows='';
-  if(V.length)rows='<tr class="gh"><th>조합</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>합계</th><th>홀:짝</th></tr>';
+  const GH='<tr class="gh"><th>조합</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>합계</th><th>홀:짝</th></tr>';
   V.forEach((c,i)=>{const s=c.reduce((a,b)=>a+b,0),o=c.filter(n=>n%2).length;
+    if(i%10===0)rows+=(i?'<tr class="gsp" aria-hidden="true"><td colspan="9"></td></tr>':'')+GH;   /* 10개 단위로 머리줄, 묶음 사이 살짝 띄움 */
     rows+=`<tr data-i="${i}"><td><button class="nob" type="button" aria-pressed="false">${String(i+1).padStart(2,'0')}</button></td>${c.map(n=>`<td class="n ${cellCls[band(n)]}">${esc(n)}</td>`).join('')}<td class="sm">${s}</td><td class="sm">${o}:${6-o}</td></tr>`});
   $('#grid tbody').innerHTML=rows||`<tr><td colspan="9" style="border:0;padding:0"><div class="empty">마감 전에 이 기기에서 고른 조합이 없어, 이번 회차는 도전 기록이 없습니다.<br>다음 회차는 토요일 밤~일요일 오전에 새로 열립니다.</div></td></tr>`;
   sel=-1;
@@ -718,7 +720,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.5.0',APP_DATE='2026-12-06';
+const APP_VER='2.5.1',APP_DATE='2026-12-06';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
