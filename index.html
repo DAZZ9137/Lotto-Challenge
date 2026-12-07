@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>로또 도전 노트</title>
 <meta name="theme-color" content="#16181d">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -757,7 +757,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.6.8',APP_DATE='2026-12-07';
+const APP_VER='2.6.9',APP_DATE='2026-12-07';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -1108,10 +1108,11 @@ $('#how-x').addEventListener('click',()=>$('#how').close());
 $('#how').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 $('#help-x').addEventListener('click',()=>$('#help').close());
 $('#help').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-const TM={auto:'자동 (기기 설정)',light:'라이트',dark:'다크'},TORD=['auto','light','dark'];
-function getTheme(){try{return localStorage.getItem('theme')||'auto'}catch(e){return'auto'}}
-function renderTheme(){const t=getTheme();if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;$('#thm').setAttribute('aria-label','화면 모드: '+TM[t]+' · 눌러서 바꾸기')}
-$('#thm').addEventListener('click',()=>{const n=TORD[(TORD.indexOf(getTheme())+1)%3];try{localStorage.setItem('theme',n)}catch(e){}renderTheme();
+const TM={light:'밝게',dark:'어둡게'};
+/* 화면 모드: 밝게 / 어둡게 두 가지만. 처음 한 번만 휴대폰 설정을 따라 정하고, 이후엔 누를 때마다 바뀜 */
+function getTheme(){let t=null;try{t=localStorage.getItem('theme')}catch(e){}return t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function renderTheme(){const t=getTheme();document.documentElement.dataset.theme=t;$('#thm').setAttribute('aria-label','화면 모드: '+TM[t]+' · 눌러서 바꾸기')}
+$('#thm').addEventListener('click',()=>{const n=getTheme()==='dark'?'light':'dark';try{localStorage.setItem('theme',n)}catch(e){}renderTheme();
   const tip=$('#thm-tip');tip.textContent=TM[n];tip.classList.add('on');clearTimeout(tip._t);tip._t=setTimeout(()=>tip.classList.remove('on'),1400)});
 renderTheme();
 /* ───── 이 기기 저장소: 고른 조합·구매 표시·개수 설정 (서버로 보내지 않음) ───── */
