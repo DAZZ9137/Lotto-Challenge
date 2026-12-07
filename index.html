@@ -30,6 +30,17 @@ h1,h2,.num{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:40
 .note{font-size:13px;color:var(--sub);margin:8px 0 0}
 button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 회차별 1등 번호 맨 위 1등 당첨금 상자 (1등 번호 분석의 카드와 같은 모양) */
+.prz{background:var(--panel);border-radius:14px;padding:14px 14px 12px;margin:0 0 12px}
+.prz-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prz-h h3{font-size:19px;margin:0;line-height:1.25}
+.prz-h span{font-size:13px;color:var(--sub);white-space:nowrap}
+.prz-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.prz-k>div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.prz-k small{display:block;font-size:12px;color:var(--sub)}
+.prz-k b{display:block;font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
+.prz-x{font-size:12px;color:var(--sub);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -57,8 +68,8 @@ button{font:inherit;color:inherit}
 .tabs a:focus-visible{outline:3px solid var(--b);outline-offset:2px}
 .tabs a svg{display:none}
 @media(max-width:400px){.tabs a{font-size:14px}}
-/* 폰·폴드 펼친 화면(900px 이하): 메뉴를 화면 아래에 고정 (엄지로 누르기 쉽게) */
-@media(max-width:900px){
+/* 메뉴는 모든 화면에서 아래에 고정 (엄지로 누르기 쉽게) */
+@media all{
   .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:20;padding:6px 0 max(6px,env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
   .tabs .wrap{gap:2px}
   .tabs a{gap:2px;padding:6px 2px 4px;min-height:54px;border:0;border-radius:12px;background:transparent;font-size:12px;font-weight:700;color:var(--sub)}
@@ -69,8 +80,9 @@ button{font:inherit;color:inherit}
   #savebar span{flex:1 1 100%;min-width:0;font-size:14px}
   #savebar .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 6px}
 }
-/* 폴드7 펼친 화면처럼 폭이 넉넉하면 아이콘과 메뉴명을 한 줄로 */
-@media(min-width:601px) and (max-width:900px){
+/* 폭이 넉넉하면 아이콘과 메뉴명을 한 줄로, 메뉴 묶음은 가운데 최대 720px */
+@media(min-width:601px){
+  .tabs .wrap{max-width:720px;margin:0 auto}
   .tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-size:15px}
   .tabs a svg{width:21px;height:21px}
   body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -295,7 +307,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
   <h2 id="h-past">역대 1등</h2>
   <div class="seg2" role="group" aria-label="보기 선택"><button type="button" id="pv-list" aria-pressed="true">회차별 1등 번호</button><button type="button" id="pv-stat" aria-pressed="false">1등 번호 분석</button></div>
   <div id="pl">
-  <section class="card" id="pl-prize" style="margin-bottom:12px"></section>
+  <section class="prz" id="pl-prize"></section>
   <p class="note">오른쪽 '판매점' 버튼을 누르면 그 회차 1등 당첨 판매점을 볼 수 있습니다.</p>
   <input id="q" type="search" placeholder="회차 또는 번호 검색 (예: 1200 / 7 14)" style="width:100%;max-width:420px;margin-top:12px">
   <div class="scroll" style="margin-top:10px"><table id="past"><thead><tr><th>회차</th><th>당첨번호 + 보너스</th><th class="r">1등 판매점</th></tr></thead><tbody></tbody></table></div>
@@ -323,10 +335,10 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 @media(max-width:760px){#pa .cards{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1200px){#pa .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1700px){#pa .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#pl .card,#pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
+#pa .card{background:var(--panel);border-radius:14px;padding:14px 14px 12px}
 #pa .card.w{grid-column:1/-1}
-#pl .ch,#pa .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#pl .card h3,#pa .card h3{font-size:19px;margin:0;line-height:1.25}
+#pa .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pa .card h3{font-size:19px;margin:0;line-height:1.25}
 #pa .cmpb{flex:none;min-height:34px;padding:0 10px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 #pa .cmpb:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 #pa .lead{font-size:14px;margin:6px 0 10px;color:var(--sub)}
@@ -350,16 +362,16 @@ input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px so
 #pa .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 @media(max-width:420px){#pa .two{grid-template-columns:minmax(0,1fr)}}
 #pa .two h4,#pa .h4{margin:0 0 5px;font-size:13px;color:var(--sub);font-weight:500}
-#pl .pkp,#pa .pkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-#pl .pkp div,#pa .pkp div{background:var(--bg);border-radius:10px;padding:8px 10px}
-#pl .pkp small,#pa .pkp small{display:block;font-size:12px;color:var(--sub)}
-#pl .pkp b,#pa .pkp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
+#pa .pkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+#pa .pkp div{background:var(--bg);border-radius:10px;padding:8px 10px}
+#pa .pkp small{display:block;font-size:12px;color:var(--sub)}
+#pa .pkp b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
 #pa table{width:100%;border-collapse:collapse;font-size:14px}
 #pa th,#pa td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 #pa th{font-size:12px;color:var(--sub);font-weight:500}
 #pa td.r,#pa th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pa td .balls{--s:24px;gap:3px;flex-wrap:nowrap}
-#pl .ext,#pa .ext{font-size:12px;color:var(--sub);margin-top:8px}
+#pa .ext{font-size:12px;color:var(--sub);margin-top:8px}
 #pa #cmp{width:min(760px,100vw);max-width:100vw;max-height:100dvh;margin:auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink)}
 #pa #cmp::backdrop{background:rgba(0,0,0,.45)}
 @media(max-width:600px){#pa #cmp{width:100vw;height:100dvh;border-radius:0}}
@@ -741,7 +753,7 @@ async function start(){
 }
 
 window.addEventListener('hashchange',route);
-const APP_VER='2.6.1',APP_DATE='2026-12-07';
+const APP_VER='2.6.2',APP_DATE='2026-12-07';
 $('#help-open').addEventListener('click',e=>{e.preventDefault();const g=$('#help');try{g.showModal()}catch(x){g.setAttribute('open','')}});
 
 /* ───── 숨은 관리 창: 제목을 2.5초 안에 5번 누르면 열림 ───── */
@@ -1078,9 +1090,9 @@ function renderPrize(){            /* 회차별 1등 번호 맨 위: 전체 회�
   const R=DRAWS,pz=R.filter(r=>r[9]>0&&r[10]>0);if(!pz.length)return;
   const f1=x=>(Math.round(x*10)/10).toLocaleString('ko-KR'),eok=x=>x>=1e8?f1(x/1e8)+'억':Math.round(x/1e4).toLocaleString('ko-KR')+'만';
   const mx=pz.reduce((a,b)=>b[10]>a[10]?b:a),mn=pz.reduce((a,b)=>b[10]<a[10]?b:a),avg=pz.reduce((a,b)=>a+b[10],0)/pz.length,wn=pz.reduce((a,b)=>a+b[9],0)/pz.length;
-  $('#pl-prize').innerHTML=`<div class="ch"><h3>1등 당첨금</h3><span class="muted" style="font-size:13px">전체 ${R[R.length-1][0]}~${R[0][0]}회</span></div>
-    <div class="pkp"><div><small>1인당 평균</small><b>${eok(avg)}원</b></div><div><small>최고 (${mx[0]}회)</small><b>${eok(mx[10])}원</b></div><div><small>최저 (${mn[0]}회)</small><b>${eok(mn[10])}원</b></div></div>
-    <p class="ext">회차당 1등 평균 ${f1(wn)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`;
+  $('#pl-prize').innerHTML=`<div class="prz-h"><h3>1등 당첨금</h3><span>전체 ${R[R.length-1][0]}~${R[0][0]}회</span></div>
+    <div class="prz-k"><div><small>1인당 평균</small><b>${eok(avg)}원</b></div><div><small>최고 (${mx[0]}회)</small><b>${eok(mx[10])}원</b></div><div><small>최저 (${mn[0]}회)</small><b>${eok(mn[10])}원</b></div></div>
+    <p class="prz-x">회차당 1등 평균 ${f1(wn)}명 · 1등이 없던 회차 ${R.filter(r=>r[9]===0).length}회 · 세전 금액</p>`;
 }
 function pastView(stat){$('#pv-list').setAttribute('aria-pressed',!stat);$('#pv-stat').setAttribute('aria-pressed',stat);$('#pl').hidden=stat;$('#pa').hidden=!stat;if(stat)statOpen()}
 $('#pv-list').addEventListener('click',()=>pastView(false));
