@@ -98,6 +98,9 @@ def cmd_weekly(a):
         print(f'{N}회 아직 추첨 전 — 이미 최신 상태 (변경 없음)'); return 0
     import sources
     draw = None
+    if a.manual and now() < deadline(cur['date']) + timedelta(minutes=40):
+        # 추첨 전 회차에 직접 입력이 들어오면(시험·오입력) 대조할 값이 없으므로 반영하지 않음
+        print(f'{N}회는 아직 추첨 전({cur["date"]} 20:35) — 직접 입력을 반영하지 않음 (변경 없음)'); return 0
     if a.manual:
         t = a.manual.replace(',', ' ').split()
         draw = sources.validate({'drw': int(t[0]), 'date': t[1], 'nums': sorted(map(int, t[2:8])), 'bonus': int(t[8]),
