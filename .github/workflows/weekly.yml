@@ -12,6 +12,10 @@ on:
     - cron: '19 20 * * 6'
     - cron: '17 22 * * 6'
     - cron: '29 1 * * 0'
+  # 다른 AI·사람이 inbox/draw.txt를 올리면(push) 바로 실행 — 예약 실행이 안 될 때의 대체 신호
+  push:
+    branches: [main]
+    paths: ['inbox/draw.txt']
   workflow_dispatch:
     inputs:
       manual:
@@ -35,8 +39,14 @@ jobs:
       - name: 결과 반영
         env:
           MANUAL: ${{ github.event.inputs.manual }}
-          FINAL: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '29 1 * * 0') && '--final' || '' }}
+          FINAL: ${{ (github.event_name != 'schedule' || github.event.schedule == '29 1 * * 0') && '--final' || '' }}
         run: |
+          # inbox/draw.txt 첫 줄이 '회차 YYYY.MM.DD 번호6개 보너스' 형식이면 직접 입력으로, 아니면 자동 조회로
+          if [ "${{ github.event_name }}" = "push" ] && [ -f inbox/draw.txt ]; then
+            L=$(grep -v '^#' inbox/draw.txt | head -1 | tr ',' ' ' | tr -s ' ' | sed 's/^ *//;s/ *$//')
+            if echo "$L" | grep -Eq '^[0-9]{3,5} [0-9]{4}\.[0-9]{2}\.[0-9]{2}( [0-9]{1,2}){7}$'; then MANUAL="$L"; fi
+            echo "inbox/draw.txt → ${MANUAL:-자동 조회}"
+          fi
           if [ -n "$MANUAL" ]; then python engine/app.py weekly --manual "$MANUAL"; else python engine/app.py weekly $FINAL; fi
       - name: 저장
         if: always()

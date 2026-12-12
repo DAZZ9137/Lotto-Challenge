@@ -105,11 +105,12 @@ def cmd_weekly(a):
                                  'source': 'manual'}, N)
         try:
             auto = sources.fetch_draw(N)
-            if auto:
-                assert (auto['nums'], auto['bonus']) == (draw['nums'], draw['bonus']), f'직접 입력과 자동 조회 불일치: {auto}'
-                draw = auto
         except Exception as e:
-            print('  - 자동 조회 보조 확인 실패:', e)
+            auto = None; print('  - 자동 조회 보조 확인 실패:', e)
+        if auto:   # 자동 조회가 되면 대조: 다르면 반영 중단(잘못된 입력이 영구 기록되는 것 방지), 같으면 당첨금까지 있는 자동 값 사용
+            if (auto['nums'], auto['bonus']) != (draw['nums'], draw['bonus']):
+                raise SystemExit(f'직접 입력과 자동 조회가 다릅니다 → 반영 중단 (입력 {draw["nums"]}+{draw["bonus"]} / 자동 {auto["nums"]}+{auto["bonus"]})')
+            draw = auto
     else:
         draw = sources.fetch_draw(N)
     if draw is None:
